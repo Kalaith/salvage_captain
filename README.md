@@ -31,6 +31,17 @@ panels.
 | Placement / inventory | Place a pending item in the hold or decide how secured cargo affects the return; the hold grid or selected cargo row is dominant. | Tap a valid grid cell to commit placement; `RETURN WITH HAUL` remains visible with return fuel, risk, and policy. | Rotate, Drop, page navigation, and cargo details support the selected item only. | Tap the grid or one contextual cargo action; valid/invalid shapes, labels, and cancellation remain visible without hover. |
 | Debrief | Resolve each returned item while understanding the settled voyage outcome; cargo disposition is dominant. | `SELL`, `INSTALL`, or `BREAK DOWN`, with exact value, price, prerequisite, and yield beside each choice. | Contract result, return risk, voyage journal, and pagination support the decision. | Tap one equally legible disposition, then page or return to Port; the item row and totals update. |
 
+Layout and camera complete the briefs above. At 1280×720, Port gives the
+hangar the full width until a right-side drawer opens; wreck selection uses
+three comparison cards above one departure/preparation area; transit gives
+the ship and destination most of the canvas. Salvage uses a fixed side-on
+cutaway, section tabs and a bottom command/target area. Placement centers the
+hold grid in a modal sheet; inventory pairs the grid with a paged manifest.
+Debrief puts one settlement summary above paged cargo choices. At the 960×540
+candidate, these currently scale as a whole: compact reflow is still required,
+so none of these phase layouts is accepted as minimum-size touch support.
+Section changes use a visual sweep over fixed geometry, not a moving camera.
+
 The utility route is separate from phase advancement: menu, pause, settings,
 save/load, help, log, Details, and journal controls never share the strongest
 treatment with `DEPART`, `SCAN`, `EXTRACT`, placement, arrival, or disposition.
@@ -139,8 +150,8 @@ rescanning nor reloading rerolls loot. Partly salvaged wrecks stay on the active
 board. Depleted wrecks move to the read-only Archive and cannot consume departure
 fuel. Their voyage records remain in the captain's journal.
 
-Select a wreck card to open its preparation panel. Plan and Crew cycle assignments;
-Buy intel improves the selected route. Insurance toggles coverage, and Private
+Select a wreck card, then tap PREPARATION to edit its plan. Plan and Crew cycle
+assignments; Buy intel improves the selected route. Insurance toggles coverage, and Private
 haul declines the client contract. Depart checks fuel and coverage affordability.
 Details reveals route risk, crew readiness, recovery progress and voyage history.
 Previous / Next and Archive / Active wrecks are visible touch controls.
@@ -162,9 +173,10 @@ for the full return record, and CLOSE JOURNAL returns to the cargo decisions.
 
 The port opens onto a full-width orbital hangar. The bottom dock opens Service,
 Equipment, and Crew drawers; tap the active dock control again or CLOSE to
-return to the unobstructed ship view. The top bar shows live resources and the
-market cycle. Cool steel panels and green departure controls also carry into
-the other gameplay screens.
+return to the unobstructed ship view. The top bar shows credits, fuel and hull;
+material balances and the market explanation belong with the relevant services
+and Help. Cool steel panels and green departure controls also carry into the
+other gameplay screens.
 
 Service contains fuel, repair scopes, field cells, and the refinery. Equipment
 contains a module inspector and paged stock; tap a ship mount or stock card to

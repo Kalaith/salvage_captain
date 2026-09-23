@@ -274,7 +274,7 @@ pub(super) fn draw_ship_grid(
     if interactive {
         draw_dragged_item(ctx, layout_rect, actions);
     }
-    if active_inventory(ctx) {
+    if active_inventory(ctx) || ctx.workspace_placement_rotation.is_some() {
         return;
     }
     draw_grid_usage(ctx, rect);
@@ -339,7 +339,7 @@ fn draw_grid_items(ctx: &UiContext<'_>, layout_rect: Rect) {
         let label = item.id.strip_prefix("cargo:").unwrap_or(&item.id);
         let compact = layout_rect.w / (ctx.session.ship_layout.width as f32) < 36.0
             || layout_rect.h / (ctx.session.ship_layout.height as f32) < 18.0;
-        if active_inventory(ctx) {
+        if active_inventory(ctx) || ctx.workspace_placement_rotation.is_some() {
             salvage_items::draw_grid_label(ctx, item, item_rect);
         } else if !compact {
             draw_text(

@@ -309,24 +309,26 @@ remains playable and publishing errors remain obvious.
 ### 6.1 Port and hangar
 
 The Port is the safe checkpoint and the quiet contrast to salvage operations.
-Keep the existing readable resource strip and disposition controls, but add a
-large side-on ship/hangar presentation.
+Use the current screen briefs in README.md as the composition authority.
+The large side-on hangar is dominant, with services in optional drawers and
+cargo disposition in the separate debrief.
 
 Required behavior:
 
 - Show the ship silhouette, installed modules, damage, clamps, tanks, and
   external salvage.
 - Highlight the physical location affected by an install or removal choice.
-- Keep Sell, Install, Scrap/Break Down, Repair, Refuel, Browse Wrecks, Save,
-  and Load as visible tap/click targets.
-- Show credits, fuel/capacity, hull, Alloy, and Electronics without requiring
-  a submenu.
+- Keep Repair and Refuel in Service, install/remove choices in Equipment,
+  Browse Wrecks in the dock, and Save/Load in utilities. Debrief owns Sell,
+  Install and Break Down. Every route has a visible tap/click control.
+- Keep credits, fuel/capacity and hull in the port header. Show Alloy and
+  Electronics beside the service or purchase that consumes them.
 - Make the installed grid and the physical ship tell the same story.
 
 Implementation approach:
 
-1. Keep the current port controls and grid as the authoritative interaction.
-2. Add a ship renderer beside or behind the grid.
+1. Keep the hangar unobstructed until the player opens a drawer or cargo map.
+2. Reflect installed equipment and selection on the ship renderer.
 3. Animate a selected module from storage to its mount when installation is
    accepted.
 4. Replace the placeholder/catalog art only after the ship renderer is
@@ -857,11 +859,10 @@ ambient detail.
 
 ### 11.12 Minimal UI and audio direction
 
-The permanent top strip should be limited to the current operational facts:
-
-```text
-FUEL 82/100    HULL 94%    CARGO 3/12                    RETURN
-```
+During salvage, the permanent top strip shows fuel, hull, workspace power,
+hold capacity and external clamp capacity. Return with Haul belongs in the
+phase action area, separate from menu/log utilities. Other phases use their
+README.md screen brief rather than inheriting a permanent salvage dashboard.
 
 The first screen should not contain large navigation menus, permanent
 inventory panels, huge resource lists, mission descriptions, overlapping

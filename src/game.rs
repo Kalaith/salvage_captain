@@ -81,7 +81,12 @@ impl Game {
         let save_exists = save::has_save(&data);
         let mut settings = GameSettings::load(&data.config.game_name);
         settings.sanitize();
-        settings.apply_display();
+        if macroquad_toolkit::capture::capture_requested("SALVAGE_CAPTAIN") {
+            // The capture wrapper owns the window size and fullscreen mode.
+            settings.apply_effects();
+        } else {
+            settings.apply_display();
+        }
         Self {
             data,
             session,

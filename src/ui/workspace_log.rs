@@ -53,7 +53,7 @@ pub fn draw_workspace_log(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
     );
     if button(
         ctx,
-        Rect::new(LOG_FRAME.right() - 218.0, LOG_FRAME.y + 1.0, 96.0, 44.0),
+        Rect::new(LOG_FRAME.right() - 274.0, LOG_FRAME.y + 1.0, 152.0, 44.0),
         "SUMMARY",
         true,
         ButtonTone::Secondary,
@@ -136,17 +136,17 @@ pub fn draw_workspace_log(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
     draw_log_entries(ctx, entries);
     log_text(
         &format!(
-            "PAGE {} / {}  ·  OLDER / NEWER retrieve the complete field record",
+            "PAGE {} / {}",
             ctx.workspace_log_page + 1,
             page_count(entries.len())
         ),
         Rect::new(
-            LOG_FRAME.x + 22.0,
-            LOG_FRAME.bottom() - 32.0,
-            LOG_FRAME.w - 44.0,
-            22.0,
+            LOG_FRAME.x + 300.0,
+            LOG_FRAME.bottom() - 48.0,
+            LOG_FRAME.w - 322.0,
+            28.0,
         ),
-        13.0,
+        18.0,
         visual_theme::text_dim(),
     );
     draw_log_navigation(ctx, actions, entries.len());
@@ -316,7 +316,7 @@ fn draw_log_navigation(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>, entry_c
     ] {
         if button(
             ctx,
-            Rect::new(x, LOG_FRAME.bottom() - 58.0, 112.0, 42.0),
+            Rect::new(x, LOG_FRAME.bottom() - 58.0, 112.0, 44.0),
             label,
             enabled,
             ButtonTone::Secondary,

@@ -156,7 +156,7 @@ fn draw_choices(
             copy.sell_hint.clone(),
             Disposition::Sell,
             true,
-            ButtonTone::Positive,
+            ButtonTone::Secondary,
         ),
         (
             install_label,
