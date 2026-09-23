@@ -37,10 +37,11 @@ impl Game {
                 GameState::Port
             }
             "port_repaired" => {
-                self.message = self
+                let message = self
                     .session
                     .repair(&self.data)
                     .unwrap_or_else(|error| format!("Repair capture failed: {error}"));
+                self.note(message);
                 GameState::Port
             }
             _ => unreachable!("unsupported port capture scene: {scene}"),

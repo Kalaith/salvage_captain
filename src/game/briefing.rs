@@ -23,7 +23,7 @@ pub(super) fn cycle_crew(game: &mut Game) {
     }
     match game.session.cycle_crew() {
         Ok(message) => game.note(message),
-        Err(error) => game.note(error),
+        Err(error) => game.note_error(error),
     }
 }
 
@@ -33,7 +33,7 @@ pub(super) fn cycle_return_policy(game: &mut Game) {
     }
     match game.session.cycle_return_policy() {
         Ok(message) => game.note(message),
-        Err(error) => game.note(error),
+        Err(error) => game.note_error(error),
     }
 }
 
@@ -65,6 +65,6 @@ pub(super) fn depart(game: &mut Game, action: UiAction) {
                 );
             }
         }
-        Err(error) => game.note(error),
+        Err(error) => game.note_error(error),
     }
 }

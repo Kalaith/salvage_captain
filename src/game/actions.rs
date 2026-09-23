@@ -66,7 +66,7 @@ impl Game {
                     GameState::Travel | GameState::SalvageWorkspace | GameState::CargoInventory
                 ) || (self.state == GameState::Results && !self.session.returned.is_empty())
                 {
-                    self.note("Finish the current salvage run before returning to port.");
+                    self.note_error("Finish the current salvage run before returning to port.");
                 } else {
                     self.voyage_archive_open = false;
                     self.transition(StateTransition::ToPort);
@@ -90,7 +90,7 @@ impl Game {
             UiAction::BuyReconnaissance(site_id) => {
                 match self.session.buy_reconnaissance(site_id, &self.data) {
                     Ok(message) => self.note(message),
-                    Err(error) => self.note(error),
+                    Err(error) => self.note_error(error),
                 }
             }
             UiAction::WreckSelection(choice) => {
@@ -104,15 +104,15 @@ impl Game {
             UiAction::CycleCrew => briefing::cycle_crew(self),
             UiAction::RestCrew => match self.session.rest_crew() {
                 Ok(message) => self.note(message),
-                Err(error) => self.note(error),
+                Err(error) => self.note_error(error),
             },
             UiAction::TrainCrew => match self.session.train_crew(&self.data) {
                 Ok(message) => self.note(message),
-                Err(error) => self.note(error),
+                Err(error) => self.note_error(error),
             },
             UiAction::UseFieldPowerCell => match self.session.use_field_power_cell() {
                 Ok(message) => self.note(message),
-                Err(error) => self.note(error),
+                Err(error) => self.note_error(error),
             },
             UiAction::CycleReturnPolicy => briefing::cycle_return_policy(self),
             UiAction::ContinueTravel => {
@@ -145,7 +145,7 @@ impl Game {
                         .place_cargo(&object_id, *position, *rotation, &self.data)
                     {
                         Ok(message) => self.note(message),
-                        Err(error) => self.note(error),
+                        Err(error) => self.note_error(error),
                     }
                 }
             }
@@ -155,14 +155,14 @@ impl Game {
             }
             UiAction::Rotate(object_id) => match self.session.rotate_cargo(object_id, &self.data) {
                 Ok(message) => self.note(message),
-                Err(error) => self.note(error),
+                Err(error) => self.note_error(error),
             },
             UiAction::Discard(object_id) => {
                 self.set_cargo_status(object_id, CargoStatus::Discarded)
             }
             UiAction::LeaveAll => match self.session.leave_all_pending() {
                 Ok(()) => self.note("All unplaced salvage left behind. Tap RETURN WITH HAUL."),
-                Err(error) => self.note(error),
+                Err(error) => self.note_error(error),
             },
             UiAction::ReturnWithHaul => self.return_with_haul(),
             UiAction::ReturnToWorkspace => {
@@ -195,14 +195,14 @@ impl Game {
                 self.transition(StateTransition::ToReturnTravel);
                 self.note(format!("{message} Tap DOCK NOW to enter the yard debrief."));
             }
-            Err(error) => self.note(error),
+            Err(error) => self.note_error(error),
         }
     }
 
     fn set_cargo_status(&mut self, object_id: &str, status: CargoStatus) {
         match self.session.set_cargo_status(object_id, status) {
             Ok(message) => self.note(message),
-            Err(error) => self.note(error),
+            Err(error) => self.note_error(error),
         }
     }
 
@@ -227,7 +227,7 @@ impl Game {
                     self.note("At the port. Shipyard ready.");
                 }
             }
-            Err(error) => self.note(error),
+            Err(error) => self.note_error(error),
         }
         true
     }
@@ -274,7 +274,7 @@ impl Game {
             }
             UiAction::StoreLoadout(slot) => match self.session.store_loadout(*slot) {
                 Ok(message) => self.note(message),
-                Err(error) => self.note(error),
+                Err(error) => self.note_error(error),
             },
             UiAction::ApplyLoadout(slot) => match self.session.apply_loadout(*slot, &self.data) {
                 Ok(message) => {
@@ -288,7 +288,7 @@ impl Game {
                         .map(|item| item.id.clone());
                     self.note(message);
                 }
-                Err(error) => self.note(error),
+                Err(error) => self.note_error(error),
             },
             UiAction::ToggleVoyageArchive => {
                 if matches!(self.state, GameState::Port | GameState::Results) {
@@ -326,7 +326,7 @@ impl Game {
                         }
                         self.note(message);
                     }
-                    Err(error) => self.note(error),
+                    Err(error) => self.note_error(error),
                 }
             }
             UiAction::PurchaseModule(module_id) => {
@@ -337,30 +337,30 @@ impl Game {
                         self.port_loadouts_open = false;
                         self.note(message);
                     }
-                    Err(error) => self.note(error),
+                    Err(error) => self.note_error(error),
                 }
             }
             UiAction::Refuel => match self.session.refuel(&self.data) {
                 Ok(message) => self.note(message),
-                Err(error) => self.note(error),
+                Err(error) => self.note_error(error),
             },
             UiAction::Repair => match self.session.repair(&self.data) {
                 Ok(message) => self.note(message),
-                Err(error) => self.note(error),
+                Err(error) => self.note_error(error),
             },
             UiAction::RefineAlloy => match self
                 .session
                 .refine_resource(crate::engine::refinery::RefineryResource::Alloy, &self.data)
             {
                 Ok(message) => self.note(message),
-                Err(error) => self.note(error),
+                Err(error) => self.note_error(error),
             },
             UiAction::RefineElectronics => match self.session.refine_resource(
                 crate::engine::refinery::RefineryResource::Electronics,
                 &self.data,
             ) {
                 Ok(message) => self.note(message),
-                Err(error) => self.note(error),
+                Err(error) => self.note_error(error),
             },
             _ => return false,
         }
@@ -371,7 +371,7 @@ impl Game {
         match action {
             UiAction::Save => {
                 if self.state != GameState::Port && self.resume_state != GameState::Port {
-                    self.note("Save is available at the port checkpoint.");
+                    self.note_error("Save is available at the port checkpoint.");
                     return true;
                 }
                 match save::save_session(&self.session, &self.data) {
@@ -379,12 +379,12 @@ impl Game {
                         self.refresh_save_state();
                         self.note("Safe checkpoint saved.");
                     }
-                    Err(error) => self.note(format!("Save failed: {error}")),
+                    Err(error) => self.note_error(format!("Save failed: {error}")),
                 }
             }
             UiAction::Load => match save::load_session(&self.data) {
                 Ok(session) => self.restore_session(session),
-                Err(error) => self.note(format!("Load failed: {error}")),
+                Err(error) => self.note_error(format!("Load failed: {error}")),
             },
             _ => return false,
         }
@@ -395,7 +395,7 @@ impl Game {
         match session.resolved_data(&self.data) {
             Ok(data) => self.data = data,
             Err(error) => {
-                self.note(format!("Load failed: {error}"));
+                self.note_error(format!("Load failed: {error}"));
                 return;
             }
         }
@@ -461,7 +461,6 @@ impl Game {
                 if self.state == GameState::Pause {
                     self.settings_open = false;
                     self.state = self.resume_state;
-                    self.note(crate::game::prompts::state_prompt(self.state));
                 } else {
                     self.resume_state = self.state;
                     self.transition(StateTransition::ToPause);

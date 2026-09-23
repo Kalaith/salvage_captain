@@ -52,7 +52,7 @@ impl Game {
 
     fn apply_power_cycle_action(&mut self) {
         if self.workspace_extraction.is_some() {
-            self.note("Finish or cancel the active extraction before cycling field power.");
+            self.note_error("Finish or cancel the active extraction before cycling field power.");
             return;
         }
         match self.session.power_cycle_workspace(&self.data) {
@@ -63,7 +63,7 @@ impl Game {
 
     fn apply_drone_action(&mut self) {
         if self.workspace_extraction.is_some() {
-            self.note("Finish or cancel the active extraction before changing drone orders.");
+            self.note_error("Finish or cancel the active extraction before changing drone orders.");
             return;
         }
         match self.session.cycle_drone_directive(&self.data) {
@@ -92,7 +92,7 @@ impl Game {
 
     fn apply_section_action(&mut self, section_id: String) {
         if self.workspace_extraction.is_some() {
-            self.note("Finish or cancel the active extraction before moving the camera.");
+            self.note_error("Finish or cancel the active extraction before moving the camera.");
             return;
         }
         let moving_camera = self
@@ -187,7 +187,7 @@ impl Game {
                 self.target_details_open = false;
                 self.note(self.data.salvage_ui.choose_destination.clone());
             }
-            Ok(Some(reason)) => self.note(reason),
+            Ok(Some(reason)) => self.note_error(reason),
             Err(error) => self.workspace_error(error),
         }
     }

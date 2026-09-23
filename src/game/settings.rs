@@ -7,7 +7,7 @@ impl Game {
         self.settings.sanitize();
         match self.settings.save(&self.data.config.game_name) {
             Ok(()) => self.note(success_message),
-            Err(error) => self.note(format!("Settings save failed: {error}")),
+            Err(error) => self.note_error(format!("Settings save failed: {error}")),
         }
     }
 }

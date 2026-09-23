@@ -27,7 +27,7 @@ impl Game {
                             .map_or(id.as_str(), |s| s.display_name.as_str());
                         self.note(self.data.discovery.copy.found.replace("{name}", name));
                     }
-                    Err(reason) => self.note(reason),
+                    Err(reason) => self.note_error(reason),
                 }
             }
             UiAction::WreckBoard(action) => {
@@ -51,7 +51,7 @@ impl Game {
                 self.wreck_selection.preparation_open = false;
             }
             Ok(None) => {}
-            Err(error) => self.note(error),
+            Err(error) => self.note_error(error),
         }
         self.wreck_selection
             .normalize_board(&self.session, &self.data);

@@ -86,15 +86,14 @@ impl Game {
             logbook::configure(self, scene);
         }
         let capture_message = (scene == "port_repaired" || scene.starts_with("salvage_placement"))
-            .then(|| self.message.clone());
+            .then(|| self.feedback.message().to_owned());
         self.resume_state = if scene == "travel_paused" {
             GameState::Travel
         } else {
             GameState::Port
         };
         self.dragged_item = None;
-        self.message =
-            capture_message.unwrap_or_else(|| prompts::state_prompt(self.state).to_owned());
+        self.note(capture_message.unwrap_or_else(|| prompts::state_prompt(self.state).to_owned()));
         self.debug.visible = false;
         self.refresh_save_state();
     }

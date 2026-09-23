@@ -33,28 +33,28 @@ impl Game {
                     Ok(message) => {
                         self.note(message);
                     }
-                    Err(error) => self.note(error),
+                    Err(error) => self.note_error(error),
                 }
                 true
             }
             UiAction::BuyFieldPowerCell => {
                 match self.session.buy_field_power_cell() {
                     Ok(message) => self.note(message),
-                    Err(error) => self.note(error),
+                    Err(error) => self.note_error(error),
                 }
                 true
             }
             UiAction::FabricateFieldPowerCell => {
                 match self.session.fabricate_field_power_cell() {
                     Ok(message) => self.note(message),
-                    Err(error) => self.note(error),
+                    Err(error) => self.note_error(error),
                 }
                 true
             }
             UiAction::UpgradeCargoBay => {
                 match self.session.purchase_cargo_bay_upgrade() {
                     Ok(message) => self.note(message),
-                    Err(error) => self.note(error),
+                    Err(error) => self.note_error(error),
                 }
                 true
             }

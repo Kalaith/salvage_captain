@@ -16,6 +16,7 @@ mod actions;
 mod briefing;
 mod capture;
 mod discovery;
+pub mod feedback;
 mod port_actions;
 pub mod prompts;
 mod runtime;
@@ -29,8 +30,7 @@ pub struct Game {
     pub state: GameState,
     resume_state: GameState,
     pub dragged_item: Option<String>,
-    pub message: String,
-    pub message_timer: f32,
+    feedback: feedback::Feedback,
     pub save_exists: bool,
     settings: GameSettings,
     settings_open: bool,
@@ -88,8 +88,7 @@ impl Game {
             state: GameState::Port,
             resume_state: GameState::Port,
             dragged_item: None,
-            message: prompts::state_prompt(GameState::Port).to_owned(),
-            message_timer: 0.0,
+            feedback: feedback::Feedback::default(),
             save_exists,
             settings,
             settings_open: false,
@@ -169,7 +168,7 @@ impl Game {
             resume_state: self.resume_state,
             dragged_item: self.dragged_item.as_deref(),
             workspace_placement_rotation: self.workspace_placement_rotation,
-            message: &self.message,
+            message: self.feedback.message(),
             save_exists: self.save_exists,
             settings_open: self.settings_open,
             help_open: self.help_open,

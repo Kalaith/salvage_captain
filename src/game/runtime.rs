@@ -8,12 +8,8 @@ use crate::ui;
 
 impl Game {
     pub(super) fn update_runtime(&mut self, dt: f32) {
-        if self.message_timer > 0.0 {
-            self.message_timer = (self.message_timer - dt).max(0.0);
-            if self.message_timer <= 0.0 {
-                self.message.clear();
-            }
-        }
+        self.feedback
+            .update(dt, self.state == GameState::Pause || self.help_open);
         match self.state {
             GameState::Travel => {
                 self.travel_elapsed =
@@ -167,14 +163,15 @@ impl Game {
         self.workspace_notice = message.clone();
         self.workspace_notice_warning = true;
         self.workspace_notice_timer = 5.0;
-        self.note(message);
+        self.note_error(message);
     }
 
     pub(crate) fn note(&mut self, message: impl Into<String>) {
-        let message = message.into();
-        let persistent = is_actionable_feedback(&message);
-        self.message = message;
-        self.message_timer = if persistent { 0.0 } else { 4.0 };
+        self.feedback.notice(message);
+    }
+
+    pub(crate) fn note_error(&mut self, message: impl Into<String>) {
+        self.feedback.error(message);
     }
 
     pub(crate) fn refresh_save_state(&mut self) {
@@ -189,6 +186,8 @@ impl Game {
             self.state = GameState::Pause;
             return;
         }
+        self.feedback.clear();
+        self.help_open = false;
         self.state = match transition {
             StateTransition::ToMainMenu => GameState::MainMenu,
             StateTransition::ToPort => GameState::Port,
@@ -251,17 +250,4 @@ impl Game {
             | GameState::Pause => {}
         }
     }
-}
-
-fn is_actionable_feedback(message: &str) -> bool {
-    let lower = message.to_ascii_lowercase();
-    message.starts_with("Tap ")
-        || message.starts_with("Choose ")
-        || lower.contains("not enough")
-        || lower.contains("cannot")
-        || lower.contains("unavailable")
-        || lower.contains("failed")
-        || lower.contains("requires")
-        || lower.contains("no ")
-        || lower.contains("blocked")
 }
