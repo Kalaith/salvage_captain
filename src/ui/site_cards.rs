@@ -13,8 +13,14 @@ pub fn draw_site_selection(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
     let copy = &ctx.data.selection_ui;
     let blocked = ctx
         .session
-        .discovery_block_reason(crate::data::discovery::LeadKind::Local, ctx.data);
-    let message = if ctx.message == crate::game::prompts::state_prompt(GameState::SiteSelection) {
+        .discovery_block_reason(crate::data::discovery::LeadKind::Local, ctx.data)
+        .or_else(|| {
+            ctx.session
+                .discovery_block_reason(crate::data::discovery::LeadKind::Specialist, ctx.data)
+        });
+    let message = if ctx.message.is_empty()
+        || ctx.message == crate::game::prompts::state_prompt(GameState::SiteSelection)
+    {
         blocked.as_deref().unwrap_or("")
     } else {
         ctx.message
@@ -70,7 +76,10 @@ pub fn draw_site_selection(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
         let (label, action) = if ctx.wreck_selection.details_open {
             (copy.back.as_str(), SelectionAction::ToggleDetails)
         } else if ctx.wreck_selection.preparation_open {
-            ("CLOSE PREPARATION", SelectionAction::TogglePreparation)
+            (
+                copy.close_preparation.as_str(),
+                SelectionAction::TogglePreparation,
+            )
         } else {
             (copy.details.as_str(), SelectionAction::ToggleDetails)
         };

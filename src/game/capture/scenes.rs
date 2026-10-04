@@ -166,9 +166,17 @@ fn prepare_refinery(game: &mut Game) -> GameState {
 
 fn prepare_sites(game: &mut Game, scene: &str) -> Option<GameState> {
     match scene {
-        "sites_military" | "sites_research" | "sites_insured" | "sites_low_fuel"
-        | "sites_low_credits" | "sites_details" | "sites_tired" | "sites_completed"
-        | "sites_failed" => Some(GameState::SiteSelection),
+        "sites_military"
+        | "sites_research"
+        | "sites_insured"
+        | "sites_low_fuel"
+        | "sites_low_credits"
+        | "sites_details"
+        | "sites_tired"
+        | "sites_completed"
+        | "sites_failed"
+        | "sites_preparation"
+        | "sites_preparation_private" => Some(GameState::SiteSelection),
         "sites" => Some(prepare_sites_default(game)),
         "sites_route_familiarity" => Some(prepare_route_familiarity(game)),
         "sites_contract_streak" => Some(prepare_contract_streak(game)),

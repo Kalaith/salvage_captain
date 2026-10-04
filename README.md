@@ -25,7 +25,7 @@ panels.
 | Phase | Current decision and dominant focus | Primary action and cost | Supporting / deferred information | Touch path and feedback |
 | --- | --- | --- | --- | --- |
 | Port | Keep the workboat operational and choose the next operation; the hangar and the selected service, module, or crew member are dominant. | Service, install, train, or `BROWSE WRECKS`; show credits, fuel, hull, and material cost beside the chosen action. | Service, Equipment, Crew, Cargo Hold, Save/Load, and the journal are drawers or utilities. | Tap a dock drawer, inspect a visible item, then tap its labelled action; the affected mount, resource, and feedback update. |
-| Wreck selection | Compare viable wrecks and decide whether the selected trip is worth its risk; the three wreck cards are dominant. | `DEPART`; keep fuel including the return reserve, reward, coverage cost, contract access, and zero-access warning beside it. | Plan, Crew, intel, insurance, private haul, Details, Archive, and discovery controls are secondary or on demand. | Tap a card, optionally open `PREPARATION`, close it, and tap `DEPART`; selection and validation remain visible. |
+| Wreck selection | Compare viable wrecks and decide whether the selected trip is worth its risk; the three wreck cards are dominant. | `DEPART`; keep fuel including the return reserve, reward, active coverage cost, contract access, tired crew, and zero-access warning visible. | Plan, Crew, intel, and coverage editing open inside Preparation; Details, Archive, and discovery support the comparison. | Tap a card, optionally open `PREPARATION`, close it, and tap `DEPART`; Port navigation sits at the left, separate from the right-side menu. |
 | Transit | Read the short automatic flight and choose when to enter the next phase; the destination and progress are dominant. | `ARRIVE`/`CONTINUE` outbound or `DOCK NOW` homebound; show the relevant fuel/haul consequence beside the action. | Route Details, objective, danger, and crew warnings are contextual. | Tap the one visible advancement control; progress, destination, and warnings persist until the next phase. |
 | Salvage | Decide which revealed target to recover or leave; the wreck, workboat, and selected beam path are dominant. | `SCAN` before discovery, then the valid transfer action; show remaining power, target cost, hold/clamp capacity, and return beside the action. | Target Details, field log, drones, power recovery, and hazard calculations open on demand or sit in quiet command space. | Tap `SCAN`, a bracketed target, its transfer command, a hold cell, then `RETURN WITH HAUL`; the world and a retrievable notice confirm results. |
 | Placement / inventory | Place a pending item in the hold or decide how secured cargo affects the return; the hold grid or selected cargo row is dominant. | Tap a valid grid cell to commit placement; `RETURN WITH HAUL` remains visible with return fuel, risk, and policy. | Rotate, Drop, page navigation, and cargo details support the selected item only. | Tap the grid or one contextual cargo action; valid/invalid shapes, labels, and cancellation remain visible without hover. |
@@ -151,8 +151,10 @@ board. Depleted wrecks move to the read-only Archive and cannot consume departur
 fuel. Their voyage records remain in the captain's journal.
 
 Select a wreck card, then tap PREPARATION to edit its plan. Plan and Crew cycle
-assignments; Buy intel improves the selected route. Insurance toggles coverage, and Private
-haul declines the client contract. Depart checks fuel and coverage affordability.
+assignments; Buy intel improves the selected route. Insurance inside Preparation
+toggles coverage; its active premium stays beside Depart after Preparation closes.
+Private haul declines the client contract and disables insurance. Depart checks
+fuel and coverage affordability. Tired crew remains visible with Preparation closed.
 Details reveals route risk, crew readiness, recovery progress and voyage history.
 Previous / Next and Archive / Active wrecks are visible touch controls.
 

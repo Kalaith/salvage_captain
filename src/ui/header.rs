@@ -111,16 +111,17 @@ pub(crate) fn draw_standard_header(
         Rect::new(0.0, 0.0, LOGICAL_WIDTH, 68.0),
         visual_theme::panel(),
     );
+    let title_x = if nav.label.is_empty() { 28.0 } else { 124.0 };
     visual_theme::body(
         title,
-        Rect::new(28.0, 10.0, 210.0, 27.0),
-        23.0,
+        Rect::new(title_x, 10.0, 218.0, 27.0),
+        21.0,
         visual_theme::text(),
     );
-    draw_circle(32.0, 48.0, 3.0, visual_theme::safe());
+    draw_circle(title_x + 4.0, 48.0, 3.0, visual_theme::safe());
     visual_theme::body(
         status,
-        Rect::new(42.0, 38.0, 185.0, 23.0),
+        Rect::new(title_x + 14.0, 38.0, 204.0, 23.0),
         17.0,
         visual_theme::safe(),
     );
@@ -128,7 +129,7 @@ pub(crate) fn draw_standard_header(
     if !nav.label.is_empty()
         && button(
             ctx,
-            Rect::new(1110.0, 12.0, 74.0, 44.0),
+            Rect::new(24.0, 12.0, 86.0, 44.0),
             nav.label,
             nav.enabled,
             ButtonTone::Secondary,
@@ -155,26 +156,29 @@ pub(crate) fn draw_standard_header(
 fn draw_resources(ctx: &UiContext<'_>) {
     let resources = [
         (
-            246.0,
-            102.0,
-            format!("CR {}", grouped_credits(ctx.session.economy.credits)),
+            364.0,
+            166.0,
+            ctx.data.port_ui.credits.as_str(),
+            grouped_credits(ctx.session.economy.credits),
             visual_theme::amber(),
         ),
         (
-            370.0,
-            116.0,
+            554.0,
+            130.0,
+            ctx.data.port_ui.fuel.as_str(),
             format!(
-                "FUEL {}/{}",
+                "{}/{}",
                 ctx.session.economy.fuel,
                 ctx.session.max_fuel(ctx.data)
             ),
             visual_theme::cyan(),
         ),
         (
-            506.0,
-            106.0,
+            708.0,
+            130.0,
+            ctx.data.selection_ui.hull.as_str(),
             format!(
-                "HULL {}/{}",
+                "{}/{}",
                 ctx.session.hull,
                 ctx.session.max_hull_with_modules(ctx.data)
             ),
@@ -185,27 +189,29 @@ fn draw_resources(ctx: &UiContext<'_>) {
             },
         ),
         (
-            632.0,
+            862.0,
             120.0,
+            ctx.data.selection_ui.cargo.as_str(),
             format!(
-                "HOLD {}/{}",
+                "{}/{}",
                 ctx.session.internal_cargo_count(ctx.data, None),
                 ctx.session.internal_cargo_capacity()
             ),
             visual_theme::text(),
         ),
         (
-            742.0,
-            120.0,
+            1006.0,
+            168.0,
+            ctx.data.selection_ui.clamps.as_str(),
             format!(
-                "CLAMP {}/{}",
+                "{}/{}",
                 ctx.session.external_cargo_count(ctx.data, None),
                 ctx.session.external_capacity(ctx.data)
             ),
             visual_theme::text_dim(),
         ),
     ];
-    for (x, width, label, color) in resources {
+    for (x, width, label, value, color) in resources {
         draw_line(
             x - 14.0,
             13.0,
@@ -214,7 +220,13 @@ fn draw_resources(ctx: &UiContext<'_>) {
             1.0,
             visual_theme::structure(),
         );
-        visual_theme::body(&label, Rect::new(x, 23.0, width, 28.0), 21.0, color);
+        visual_theme::body(
+            label,
+            Rect::new(x, 9.0, width, 22.0),
+            17.0,
+            visual_theme::text_dim(),
+        );
+        visual_theme::body(&value, Rect::new(x, 34.0, width, 28.0), 22.0, color);
     }
 }
 

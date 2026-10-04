@@ -1,4 +1,42 @@
-# UI verification — 2026-09-23
+# UI verification — 2026-10-04
+
+## Preparation and phase navigation
+
+Port navigation now sits at the left of the standard header, separate from the
+right-side menu. Header resource labels and values have separate lines. Coverage
+editing lives inside Preparation, while its premium and effect remain beside
+Depart. Private hauls explicitly disable coverage. Tired crew remains visible
+with Preparation closed, and discovery block reasons return after notices expire.
+
+Reviewed native 1280×720 and 960×540 captures for sites, open Preparation, private
+Preparation, insured trips, tired crew, low fuel/credits, inaccessible salvage,
+empty Archive, Transit and dense Debrief. The four preparation captures were
+repeated after shortening coverage copy and reserving two fuel lines; 300-frame
+captures verify the specialist explanation survives the four-second notice.
+Final images replace the same stable files at 960×540. All capture processes
+(30676, 30540, 21880, 23588) completed and exited.
+
+Header fuel/hull, card fuel, coverage premium, coverage effect and return reserve
+are now readable in these captures. Contract/access paragraphs and equipment
+requirements still clip at 960×540; controls still need compact reflow. Dense
+Debrief breakdown yields also remain clipped. Minimum support is not accepted.
+
+Formatting, strict Clippy, 13 existing selection/board/source-size checks and
+parameterless native/WebGL Preview publishing passed. Existing six-case suites
+were retained because they separately cover selection geometry, state transitions,
+departure authority, board pagination, discovery, journal filters and archives.
+The final copy/lifetime correction passed Clippy and both publishing builds again.
+
+Browser inspection used the actual published Preview files served locally. The
+in-app browser entered the board via Browse Wrecks but then rendered the game in
+the upper-left portion of a measured 1280×720 canvas; clicking visible Preparation
+did not open it. This is not a passing interaction result. Chrome verification
+and diagnosis of the resize/picking mismatch follow at the user's request.
+
+UI_STYLE §9: departure focus, local costs/warnings, quiet menu separation and
+coverage disclosure improved. Useful card area is preserved. Help completion,
+touch-only operation, compact text/targets and durable transaction feedback remain
+open; this batch does not claim acceptance of the entire interface.
 
 ## Feedback lifetime
 

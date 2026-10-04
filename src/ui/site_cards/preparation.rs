@@ -43,19 +43,11 @@ fn draw_collapsed_summary(
         visual_theme::text(),
     );
     text(
-        &format!(
-            "{}  ·  {}",
-            if ctx.session.reconnaissance_level(&site.id) > 0 {
-                copy.intel_active.as_str()
-            } else {
-                copy.intel_standard.as_str()
-            },
-            if ctx.wreck_selection.insured {
-                copy.cover_on.as_str()
-            } else {
-                copy.cover_off.as_str()
-            }
-        ),
+        if ctx.session.reconnaissance_level(&site.id) > 0 {
+            &copy.intel_active
+        } else {
+            &copy.intel_standard
+        },
         476.0,
         532.0,
         440.0,
@@ -64,13 +56,21 @@ fn draw_collapsed_summary(
         visual_theme::text_dim(),
     );
     text(
-        &copy.preparation_hint,
+        if ctx.session.crew_fatigue() > 0 {
+            &copy.tired
+        } else {
+            &copy.preparation_hint
+        },
         476.0,
         570.0,
         440.0,
-        44.0,
+        64.0,
         18.0,
-        visual_theme::text_dim(),
+        if ctx.session.crew_fatigue() > 0 {
+            visual_theme::warning()
+        } else {
+            visual_theme::text_dim()
+        },
     );
 }
 
@@ -118,13 +118,14 @@ fn draw_open_controls(
     );
     if button(
         ctx,
-        Rect::new(476.0, 598.0, 440.0, 44.0),
+        Rect::new(476.0, 598.0, 212.0, 44.0),
         &label,
         ctx.session.can_buy_reconnaissance(&site.id, ctx.data),
         ButtonTone::Secondary,
     ) {
         actions.push(UiAction::BuyReconnaissance(site.id.clone()));
     }
+    draw_insurance_control(ctx, actions, site);
     text(
         if ctx.session.crew_fatigue() > 0 {
             &copy.tired
@@ -320,6 +321,8 @@ pub(super) fn draw_departure(
         &copy.credits_short
     } else if readiness.accessible == 0 {
         &ctx.data.discovery.copy.wasted_trip
+    } else if ctx.wreck_selection.details_open && ctx.session.crew_fatigue() > 0 {
+        &copy.tired
     } else {
         &copy.ready
     };
@@ -328,15 +331,19 @@ pub(super) fn draw_departure(
         948.0,
         434.0,
         288.0,
-        40.0,
+        44.0,
         22.0,
-        if can_depart && can_pay && readiness.accessible > 0 {
+        if can_depart
+            && can_pay
+            && readiness.accessible > 0
+            && !(ctx.wreck_selection.details_open && ctx.session.crew_fatigue() > 0)
+        {
             visual_theme::text()
         } else {
             visual_theme::warning()
         },
     );
-    draw_insurance(ctx, actions, site);
+    draw_insurance_status(ctx, site);
     draw_fuel(ctx, site);
     if button(
         ctx,
@@ -362,15 +369,45 @@ fn draw_fuel(ctx: &UiContext<'_>, site: &crate::data::SiteData) {
     text(
         &fuel,
         948.0,
-        582.0,
+        566.0,
         288.0,
-        56.0,
+        68.0,
         20.0,
         visual_theme::text_dim(),
     );
 }
 
-fn draw_insurance(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>, site: &crate::data::SiteData) {
+fn draw_insurance_control(
+    ctx: &UiContext<'_>,
+    actions: &mut Vec<UiAction>,
+    site: &crate::data::SiteData,
+) {
+    let copy = &ctx.data.selection_ui;
+    let label = format!(
+        "{}: {}",
+        copy.cover,
+        if ctx.wreck_selection.insured {
+            &copy.on
+        } else {
+            &copy.off
+        }
+    );
+    if button(
+        ctx,
+        Rect::new(700.0, 598.0, 216.0, 44.0),
+        &label,
+        !ctx.wreck_selection.private_haul
+            && ctx
+                .session
+                .insurance_quote_with_plan(&site.id, ctx.data, ctx.voyage_plan)
+                .is_some(),
+        ButtonTone::Secondary,
+    ) {
+        actions.push(UiAction::WreckSelection(SelectionAction::ToggleInsurance));
+    }
+}
+
+fn draw_insurance_status(ctx: &UiContext<'_>, site: &crate::data::SiteData) {
     let copy = &ctx.data.selection_ui;
     let quote = ctx
         .session
@@ -382,22 +419,21 @@ fn draw_insurance(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>, site: &crate
             quote.as_ref().map_or(0, |q| q.premium)
         )
     } else {
-        quote.as_ref().map_or_else(
-            || copy.cover_off.clone(),
-            |q| format!("{} +¢{}", copy.cover, q.premium),
-        )
+        format!("{} · ¢0", copy.cover_off)
     };
-    if button(
-        ctx,
-        Rect::new(948.0, 486.0, 288.0, 44.0),
+    text(
         &label,
-        !ctx.wreck_selection.private_haul && quote.is_some(),
-        ButtonTone::Secondary,
-    ) {
-        actions.push(UiAction::WreckSelection(SelectionAction::ToggleInsurance));
-    }
+        948.0,
+        486.0,
+        288.0,
+        36.0,
+        23.0,
+        visual_theme::text(),
+    );
     let hint = if ctx.wreck_selection.private_haul {
         copy.coverage_unavailable.clone()
+    } else if !ctx.wreck_selection.insured {
+        copy.cover_off_hint.clone()
     } else {
         copy.cover_hint.replace(
             "{percent}",
@@ -407,7 +443,7 @@ fn draw_insurance(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>, site: &crate
     text(
         &hint,
         948.0,
-        540.0,
+        528.0,
         288.0,
         52.0,
         20.0,

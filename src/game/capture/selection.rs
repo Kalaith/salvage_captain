@@ -17,7 +17,10 @@ pub(super) fn prepare(game: &mut Game, scene: &str) {
             scene,
             "sites_details" | "sites_progress" | "sites_route_familiarity" | "sites_crew_veteran"
         );
-        game.wreck_selection.private_haul = scene == "sites_private_haul";
+        game.wreck_selection.preparation_open =
+            matches!(scene, "sites_preparation" | "sites_preparation_private");
+        game.wreck_selection.private_haul =
+            matches!(scene, "sites_private_haul" | "sites_preparation_private");
         game.wreck_selection.insured = matches!(scene, "sites_insured" | "sites_low_credits");
         if scene == "sites_low_fuel" {
             game.session.economy.fuel = 0;
