@@ -3,7 +3,7 @@
 use super::briefing;
 use super::Game;
 use crate::save;
-use crate::state::{CargoStatus, GameSession, GameState, StateTransition};
+use crate::state::{GameSession, GameState, StateTransition};
 use crate::ui::{self, UiAction};
 
 impl Game {
@@ -114,7 +114,11 @@ impl Game {
                 Ok(message) => self.note(message),
                 Err(error) => self.note_error(error),
             },
-            UiAction::CycleReturnPolicy => briefing::cycle_return_policy(self),
+            UiAction::CycleReturnPolicy => {
+                if self.inventory.moving_id().is_none() {
+                    briefing::cycle_return_policy(self);
+                }
+            }
             UiAction::ContinueTravel => {
                 if self.state == GameState::Travel {
                     self.transition(StateTransition::ToSalvageWorkspace);
@@ -125,50 +129,6 @@ impl Game {
                 if self.state == GameState::ReturnTravel {
                     self.transition(StateTransition::ToResults);
                     self.note(crate::game::prompts::state_prompt(GameState::Results));
-                }
-            }
-            _ => return false,
-        }
-        true
-    }
-
-    pub(super) fn apply_packing_action(&mut self, action: &UiAction) -> bool {
-        match action {
-            UiAction::BeginDrag(object_id) => {
-                self.dragged_item = Some(object_id.clone());
-                self.note("Tap an open grid cell or drag the footprint to move this cargo.");
-            }
-            UiAction::DropDragged(position, rotation) => {
-                if let Some(object_id) = self.dragged_item.take() {
-                    match self
-                        .session
-                        .place_cargo(&object_id, *position, *rotation, &self.data)
-                    {
-                        Ok(message) => self.note(message),
-                        Err(error) => self.note_error(error),
-                    }
-                }
-            }
-            UiAction::CancelDrag => {
-                self.dragged_item = None;
-                self.note("Salvage drag cancelled.");
-            }
-            UiAction::Rotate(object_id) => match self.session.rotate_cargo(object_id, &self.data) {
-                Ok(message) => self.note(message),
-                Err(error) => self.note_error(error),
-            },
-            UiAction::Discard(object_id) => {
-                self.set_cargo_status(object_id, CargoStatus::Discarded)
-            }
-            UiAction::LeaveAll => match self.session.leave_all_pending() {
-                Ok(()) => self.note("All unplaced salvage left behind. Tap RETURN WITH HAUL."),
-                Err(error) => self.note_error(error),
-            },
-            UiAction::ReturnWithHaul => self.return_with_haul(),
-            UiAction::ReturnToWorkspace => {
-                if self.state == GameState::CargoInventory && self.session.expedition.is_some() {
-                    self.transition(StateTransition::ToSalvageWorkspace);
-                    self.note("Back at the wreck. Scan another section or choose a target.");
                 }
             }
             _ => return false,
@@ -199,20 +159,13 @@ impl Game {
         }
     }
 
-    fn set_cargo_status(&mut self, object_id: &str, status: CargoStatus) {
-        match self.session.set_cargo_status(object_id, status) {
-            Ok(message) => self.note(message),
-            Err(error) => self.note_error(error),
-        }
-    }
-
     pub(super) fn apply_disposition_action(&mut self, action: &UiAction) -> bool {
         if let UiAction::ManifestPage(next) = action {
             if self.state == GameState::Results && !self.voyage_archive_open {
                 self.manifest_page.turn(*next, self.session.returned.len());
             } else if self.state == GameState::CargoInventory {
-                self.manifest_page
-                    .turn(*next, self.session.inventory_cargo().count());
+                self.inventory
+                    .turn_page(*next, &self.session, &mut self.manifest_page);
             }
             return true;
         }
@@ -414,7 +367,7 @@ impl Game {
         self.state = restored_state;
         self.resume_state = restored_state;
         self.settings_open = false;
-        self.dragged_item = None;
+        self.inventory = super::inventory::InventorySelection::default();
         self.travel_elapsed = 0.0;
         self.workspace_elapsed = 0.0;
         self.workspace_camera_shift = 1.0;

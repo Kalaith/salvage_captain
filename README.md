@@ -65,7 +65,11 @@ RETURN WITH HAUL starts the return burn directly. INVENTORY optionally opens
 secured cargo for inspection or rearrangement; BACK TO WRECK resumes salvaging,
 and RETURN WITH HAUL also works from inventory. Inventory shows cargo capacity,
 a numbered hold layout, and paged cargo rows with values and MOVE / ROTATE / DROP
-controls. Return risk, fuel cost, and policy remain available below the hold.
+controls for the selected row. Select a numbered row to inspect it, then use the
+single MOVE / ROTATE / DROP action set. During a move, ROTATE changes the pending
+footprint and CANCEL MOVE retains the original cargo position. A blocked cell
+keeps the move active so another cell can be tried. Return risk, fuel cost, and
+policy remain available below the hold.
 
 ## Capture scenes and verification
 

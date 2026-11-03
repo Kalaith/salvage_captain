@@ -94,7 +94,8 @@ pub enum UiAction {
     ToggleTargetDetails,
     ToggleTransitDetails,
     BeginDrag(String),
-    DropDragged(GridPosition, u8),
+    SelectInventoryItem(String),
+    DropDragged(GridPosition),
     CancelDrag,
     Rotate(String),
     Discard(String),
@@ -136,6 +137,8 @@ pub struct UiContext<'a> {
     pub state: GameState,
     pub resume_state: GameState,
     pub dragged_item: Option<&'a str>,
+    pub selected_inventory_item: Option<&'a str>,
+    pub inventory_move_rotation: Option<u8>,
     pub workspace_placement_rotation: Option<u8>,
     pub message: &'a str,
     pub save_exists: bool,
@@ -363,14 +366,11 @@ fn draw_dragged_item(ctx: &UiContext<'_>, layout_rect: Rect, actions: &mut Vec<U
         ctx.session.ship_layout.width,
         ctx.session.ship_layout.height,
     ) else {
-        if ctx.pointer.released {
-            actions.push(UiAction::CancelDrag);
-        }
         return;
     };
-    let rotation = dragged_rotation(ctx, object_id);
-    if ctx.pointer.released {
-        actions.push(UiAction::DropDragged(position, rotation));
+    let rotation = ctx.inventory_move_rotation.unwrap_or(0);
+    if ctx.interaction_enabled && ctx.pointer.released {
+        actions.push(UiAction::DropDragged(position));
     }
     if let Some(object) = ctx.data.salvage_objects.get(object_id) {
         draw_dragged_ghost(ctx, layout_rect, position, object, rotation);
@@ -391,13 +391,23 @@ fn draw_dragged_ghost(
         ctx.session.ship_layout.width,
         ctx.session.ship_layout.height,
     );
+    let mut layout = ctx.session.ship_layout.clone();
+    let layout_id = format!("cargo:{}", object.id);
+    layout.remove(&layout_id);
+    let valid = layout
+        .can_place(&layout_id, object.footprint, position, rotation)
+        .is_ok();
     draw_rectangle_lines(
         ghost.x + 2.0,
         ghost.y + 2.0,
         ghost.w - 4.0,
         ghost.h - 4.0,
         3.0,
-        visual_theme::cyan(),
+        if valid {
+            visual_theme::safe()
+        } else {
+            visual_theme::warning()
+        },
     );
 }
 
@@ -413,19 +423,6 @@ fn draw_grid_usage(ctx: &UiContext<'_>, rect: Rect) {
         14.0,
         visual_theme::text_dim(),
     );
-}
-
-fn dragged_rotation(ctx: &UiContext<'_>, object_id: &str) -> u8 {
-    ctx.session
-        .expedition
-        .as_ref()
-        .and_then(|expedition| {
-            expedition
-                .cargo
-                .iter()
-                .find(|cargo| cargo.object_id == object_id)
-        })
-        .map_or(0, |cargo| cargo.rotation % 2)
 }
 
 pub(super) fn button(

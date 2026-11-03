@@ -13,7 +13,8 @@ pub(super) fn draw(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
     let frame = Rect::new(166.0, 82.0, 948.0, 624.0);
     draw_placement_frame(ctx, target, rotation, frame);
     let grid_bounds = Rect::new(250.0, 236.0, 780.0, 350.0);
-    draw_placement_shape(ctx, target, rotation, grid_bounds, actions);
+    draw_ship_grid(ctx, grid_bounds, false, actions);
+    draw_placement_ghost(ctx, target, rotation, grid_bounds, actions);
     draw_placement_footer(ctx, target, actions);
 }
 
@@ -39,10 +40,11 @@ fn draw_placement_frame(
             target.footprint.rotated(rotation).width,
             target.footprint.rotated(rotation).height
         ),
-        Rect::new(frame.x + 32.0, frame.y + 52.0, frame.w - 64.0, 32.0),
+        Rect::new(frame.x + 32.0, frame.y + 52.0, frame.w - 204.0, 40.0),
         24.0,
         visual_theme::text(),
     );
+    draw_shape_thumbnail(target.footprint.rotated(rotation), frame);
     visual_theme::body(
         &copy.placement_hint,
         Rect::new(frame.x + 32.0, frame.y + 92.0, frame.w - 64.0, 58.0),
@@ -51,28 +53,22 @@ fn draw_placement_frame(
     );
 }
 
-fn draw_placement_shape(
-    ctx: &UiContext<'_>,
-    target: &crate::data::SalvageObjectData,
-    rotation: u8,
-    grid_bounds: Rect,
-    actions: &mut Vec<UiAction>,
-) {
-    draw_ship_grid(ctx, grid_bounds, false, actions);
-    let shape = target.footprint.rotated(rotation);
-    let sample_origin = vec2(grid_bounds.x - 36.0, grid_bounds.y + 76.0);
+fn draw_shape_thumbnail(shape: crate::data::Footprint, frame: Rect) {
+    let cell = 14.0_f32
+        .min(100.0 / shape.width.max(1) as f32)
+        .min(38.0 / shape.height.max(1) as f32);
+    let sample_origin = vec2(frame.right() - 132.0, frame.y + 52.0);
     for y in 0..shape.height {
         for x in 0..shape.width {
             draw_rectangle(
-                sample_origin.x + x as f32 * 44.0,
-                sample_origin.y + y as f32 * 44.0,
-                40.0,
-                40.0,
-                visual_theme::safe(),
+                sample_origin.x + x as f32 * cell,
+                sample_origin.y + y as f32 * cell,
+                cell - 2.0,
+                cell - 2.0,
+                visual_theme::structure_light(),
             );
         }
     }
-    draw_placement_ghost(ctx, target, rotation, grid_bounds, actions);
 }
 
 fn draw_placement_ghost(
@@ -115,11 +111,11 @@ fn draw_placement_ghost(
     draw_rectangle_lines(ghost.x, ghost.y, ghost.w, ghost.h, 3.0, color);
     visual_theme::body(
         if valid {
-            "VALID CELL // TAP TO COMMIT"
+            &ctx.data.salvage_ui.placement_valid
         } else {
-            "NO FIT // CHOOSE ANOTHER CELL"
+            &ctx.data.salvage_ui.placement_invalid
         },
-        Rect::new(700.0, 602.0, 326.0, 28.0),
+        Rect::new(700.0, 594.0, 356.0, 44.0),
         17.0,
         color,
     );
@@ -142,7 +138,7 @@ fn draw_placement_footer(
     );
     if button(
         ctx,
-        Rect::new(222.0, 632.0, 220.0, 46.0),
+        Rect::new(222.0, 648.0, 220.0, 44.0),
         &copy.rotate_placement,
         target.rotatable,
         ButtonTone::Secondary,

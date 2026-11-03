@@ -52,24 +52,22 @@ fn draw_hold(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
         );
         if button(
             ctx,
-            Rect::new(44.0, 580.0, 410.0, 48.0),
+            Rect::new(44.0, 616.0, 410.0, 44.0),
             &copy.cancel_move,
             true,
             ButtonTone::Secondary,
         ) {
             actions.push(UiAction::CancelDrag);
         }
-    } else {
-        if ctx.session.inventory_cargo().next().is_some() {
-            visual_theme::body(
-                &copy.move_hint,
-                Rect::new(44.0, 518.0, 410.0, 28.0),
-                19.0,
-                visual_theme::text_dim(),
-            );
-        }
-        draw_return_controls(ctx, actions);
+    } else if ctx.session.inventory_cargo().next().is_some() {
+        visual_theme::body(
+            &copy.move_hint,
+            Rect::new(44.0, 512.0, 410.0, 42.0),
+            19.0,
+            visual_theme::text_dim(),
+        );
     }
+    draw_return_controls(ctx, actions);
 }
 
 fn draw_return_controls(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
@@ -94,10 +92,18 @@ fn draw_return_controls(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
         visual_theme::text_dim(),
     );
     let policy = ctx.session.return_policy().unwrap_or_default();
-    if button(
+    let policy_label = copy.policy.replace("{policy}", policy.label());
+    if ctx.dragged_item.is_some() {
+        visual_theme::body(
+            &policy_label,
+            Rect::new(44.0, 586.0, 410.0, 24.0),
+            18.0,
+            visual_theme::text_dim(),
+        );
+    } else if button(
         ctx,
         Rect::new(44.0, 602.0, 410.0, 48.0),
-        &copy.policy.replace("{policy}", policy.label()),
+        &policy_label,
         true,
         ButtonTone::Secondary,
     ) {
@@ -122,6 +128,19 @@ pub(super) fn draw_grid_label(
             .position(|cargo| cargo.object_id == object_id)
             .map_or_else(String::new, |index| (index + 1).to_string())
     };
+    if !item.permanent
+        && item.id.strip_prefix("cargo:") == ctx.selected_inventory_item
+        && ctx.selected_inventory_item.is_some()
+    {
+        draw_rectangle_lines(
+            rect.x + 2.0,
+            rect.y + 2.0,
+            rect.w - 4.0,
+            rect.h - 4.0,
+            3.0,
+            visual_theme::cyan(),
+        );
+    }
     visual_theme::body(
         &label,
         Rect::new(rect.x + 6.0, rect.y + 10.0, rect.w - 12.0, rect.h - 16.0),

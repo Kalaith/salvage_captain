@@ -17,6 +17,7 @@ mod briefing;
 mod capture;
 mod discovery;
 pub mod feedback;
+pub mod inventory;
 mod port_actions;
 pub mod prompts;
 mod runtime;
@@ -29,7 +30,7 @@ pub struct Game {
     pub session: GameSession,
     pub state: GameState,
     resume_state: GameState,
-    pub dragged_item: Option<String>,
+    pub inventory: inventory::InventorySelection,
     feedback: feedback::Feedback,
     pub save_exists: bool,
     settings: GameSettings,
@@ -92,7 +93,7 @@ impl Game {
             session,
             state: GameState::Port,
             resume_state: GameState::Port,
-            dragged_item: None,
+            inventory: inventory::InventorySelection::default(),
             feedback: feedback::Feedback::default(),
             save_exists,
             settings,
@@ -171,7 +172,9 @@ impl Game {
             session: &self.session,
             state: self.state,
             resume_state: self.resume_state,
-            dragged_item: self.dragged_item.as_deref(),
+            dragged_item: self.inventory.moving_id(),
+            selected_inventory_item: self.inventory.selected_id(),
+            inventory_move_rotation: self.inventory.move_rotation(),
             workspace_placement_rotation: self.workspace_placement_rotation,
             message: self.feedback.message(),
             save_exists: self.save_exists,

@@ -39,6 +39,7 @@ impl Game {
         self.target_details_open = false;
         self.transit_details_open = false;
         self.manifest_page = crate::ui::decision_panel::navigation::ManifestPage::default();
+        self.inventory = super::inventory::InventorySelection::default();
         self.workspace_scan_elapsed = 0.0;
         self.workspace_selected_target = None;
         self.workspace_placement_rotation = None;
@@ -92,7 +93,10 @@ impl Game {
         } else {
             GameState::Port
         };
-        self.dragged_item = None;
+        if self.state == GameState::CargoInventory {
+            self.inventory
+                .normalize(&self.session, &mut self.manifest_page);
+        }
         self.note(capture_message.unwrap_or_else(|| prompts::state_prompt(self.state).to_owned()));
         self.debug.visible = false;
         self.refresh_save_state();

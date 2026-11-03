@@ -202,9 +202,13 @@ impl Game {
         if matches!(self.state, GameState::Port | GameState::SiteSelection) {
             self.refresh_wreck_board();
         }
-        self.dragged_item = None;
+        self.inventory = super::inventory::InventorySelection::default();
         self.transit_details_open = false;
         self.manifest_page = crate::ui::decision_panel::navigation::ManifestPage::default();
+        if self.state == GameState::CargoInventory {
+            self.inventory
+                .normalize(&self.session, &mut self.manifest_page);
+        }
         if self.state != GameState::Port {
             self.port_tab = crate::ui::port_panel::PortTab::default();
             self.port_stock_page = 0;
