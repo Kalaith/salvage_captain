@@ -1,42 +1,36 @@
 # Salvage Captain TODO
 
-- [ ] **Compact layouts (UI-03):** Replace whole-canvas shrinkage with phase-aware
-  reflow at 960×540. Keep essential text at least 16 CSS px and touch areas at
-  least 44 CSS px; move secondary content to pages/drawers before scaling.
-  Add explicit landscape guidance for unsupported portrait/narrow canvases.
-  Fix clipped contract/access descriptions, port/salvage telemetry, service copy
-  and breakdown yields. Use toolkit transforms; check picking after resize.
+Reviewed 2026-11-16 against the current source and project plans. Agent-only work,
+ordered by priority: P1 fixes/reliability, then P2 improvements. Verification uses
+local builds and agent-driven input; investigation items are not confirmed bugs.
 
-- [ ] **Salvage composition and framing (UI-02/09):** Remove duplicate power/hold
-  telemetry and overlapping bottom command content; keep scan/pull/reset costs,
-  field-cell stock, return and cancellation visible. Reclaim the empty inspector
-  for the wreck. Observe authored and four-target generated sections in motion
-  before changing zoom or target pulsing; check drones, hazards, depleted power,
-  full hold, section changes and reduced motion at normal/minimum sizes.
+- [ ] **P1 — Reproduce and fix canvas/picking mismatch.** Use local browser input to compare actual
+  canvas coordinates with toolkit transforms at 1280x720, 960x540, 1920x1080, and after resize.
+  Diagnose the previously observed fullscreen rendering mismatch without assuming the current
+  inventory code is responsible.
 
-- [ ] **Inventory and placement (UI-08):** Replace repeated MOVE/ROTATE/DROP rows
-  with selectable cargo and one contextual action set. Preserve grid numbers,
-  objectives, values, pending cargo, pagination, return risk/fuel/policy and
-  cancellation. Subordinate the detached placement footprint and validate
-  valid/invalid/rotated cell feedback and touch occlusion.
+- [ ] **P1 — Finish phase-aware compact reflow.** `src/ui.rs` still defines a 1280x720 logical
+  frame. Reflow port, preparation, salvage, services, and breakdown content at 960x540; keep full
+  descriptions, prices, shortages, return, and cancellation readable before scaling.
 
-- [ ] **Contextual help (UI-07):** Track completed tutorial steps so scan/selection,
-  preparation and inventory lessons disappear after use while Help reopens them.
-  Keep instructions for committing/cancelling placement discoverable. Verify
-  market/checkpoint explanations are reachable by tap, and put new copy in JSON.
+- [ ] **P1 — Finish salvage framing and command hierarchy.** Refine `src/ui/salvage_scene.rs`,
+  `scene_layout.rs`, and the extraction/decision panels so the wreck and selected beam target have
+  space, telemetry has one home, and scan/pull/reset/return costs remain visible.
 
-- [ ] **Feedback presentation (UI-06):** Verify repair/refuel/purchase/intel/cargo
-  results in live play, including pause/resume and successful retries. Make
-  errors readable beside their action without clipping; ensure hangar and
-  closed-drawer results remain visible and hover cannot obscure them. Confirm
-  meaningful outcomes remain retrievable after notices expire.
+- [ ] **P1 — Verify the implemented contextual cargo actions.** MOVE/ROTATE/DROP selection is
+  already implemented. Exercise page changes, occupied/invalid/rotated cells, full hold, pending
+  cargo, move cancellation, and return risk/fuel in `src/ui/ship_grid.rs` and the cargo action
+  handlers; fix reproduced lost-selection or charging errors.
 
-- [ ] **Browser/touch acceptance (UI-10):** Run the complete touch-only haul and
-  Save/Load path, including Help, Details, logs, Pause/Settings, cancellation,
-  disposition and dense port/journal pages. Check actual 1280×720, 960×540 and
-  1920×1080 canvases, 390×844/844×390 probes, 100%/150% scaling, embedded/fullscreen,
-  long names and large balances. Review every UI_STYLE §9 criterion; replace
-  matching captures in docs/verification and record evidence in ui_review.md.
-  Declare minimum support in README only after interaction verification.
-  Resolve the observed fullscreen canvas/rendering and picking mismatch in the
-  browser; verify Preparation, insurance, private hauls and navigation in Chrome.
+- [ ] **P2 — Retire completed lessons and retain contextual Help.** Persist
+  scan/selection/preparation/inventory teaching progress, and keep placement commitment/cancellation
+  plus market/checkpoint explanations reachable by tap. Put new copy in the existing JSON catalogue.
+
+- [ ] **P2 — Make action feedback visible in every phase.** Exercise
+  repair/refuel/purchase/intel/cargo results, retries, pause/resume, and closed drawers. Keep
+  failures readable beside the action and important outcomes retrievable after notices expire.
+
+- [ ] **P2 — Complete a local haul and recovery journey.** Use agent input for discovery,
+  preparation/insurance, departure, scan/extraction, cargo handling, return/disposition, journal,
+  Help, and save/load. Include private hauls, depleted power, drones/hazards, large balances, and
+  reduced motion; refresh matching evidence.
