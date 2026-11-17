@@ -24,6 +24,16 @@ The shared hidden capture processes exited. Formatting, strict Clippy, the
 source-size gate and three existing disposition and pagination tests passed.
 These captures verify layout. The live disposition journey remains open.
 
+## Compact wreck preparation — 2026-11-18
+
+At 960×540, the open Preparation drawer puts Plan and Crew side by side and
+expands the touch controls. The contract brief, equipment requirements and
+reward have their own space. The low-fuel and low-credit captures show the exact
+shortfall beside the trip fuel, reserve and insurance premium. The private-haul
+Preparation capture at 1280×720 shows why coverage is disabled. The shared
+hidden capture processes exited. Formatting, strict Clippy, the source gate and
+six existing wreck selection tests passed.
+
 ## Preparation and phase navigation
 
 Port navigation now sits at the left of the standard header, separate from the

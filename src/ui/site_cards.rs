@@ -85,7 +85,12 @@ pub fn draw_site_selection(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
         };
         if button(
             ctx,
-            Rect::new(696.0, 428.0, 220.0, 46.0),
+            Rect::new(
+                696.0,
+                428.0,
+                220.0,
+                preparation::preparation_button_height(ctx),
+            ),
             label,
             true,
             ButtonTone::Secondary,

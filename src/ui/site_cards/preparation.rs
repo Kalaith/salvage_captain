@@ -20,7 +20,7 @@ fn draw_collapsed_summary(
     let copy = &ctx.data.selection_ui;
     if button(
         ctx,
-        Rect::new(476.0, 434.0, 200.0, 46.0),
+        Rect::new(476.0, 428.0, 200.0, preparation_button_height(ctx)),
         &copy.preparation,
         true,
         ButtonTone::Secondary,
@@ -89,25 +89,25 @@ fn draw_open_controls(
         27.0,
         visual_theme::text(),
     );
-    for (y, label, action) in [
+    let compact = ctx.ui.scale < 1.0;
+    for (row, label, action) in [
         (
-            486.0,
+            0,
             format!("{}: {}", copy.plan, ctx.voyage_plan.label()),
             UiAction::CycleVoyagePlan,
         ),
         (
-            542.0,
+            1,
             format!("{}: {}", copy.crew, ctx.session.crew_role().short_label()),
             UiAction::CycleCrew,
         ),
     ] {
-        if button(
-            ctx,
-            Rect::new(476.0, y, 440.0, 44.0),
-            &label,
-            true,
-            ButtonTone::Secondary,
-        ) {
+        let rect = if compact {
+            Rect::new(476.0 + row as f32 * 224.0, 496.0, 216.0, 59.0)
+        } else {
+            Rect::new(476.0, 486.0 + row as f32 * 56.0, 440.0, 44.0)
+        };
+        if button(ctx, rect, &label, true, ButtonTone::Secondary) {
             actions.push(action);
         }
     }
@@ -116,9 +116,14 @@ fn draw_open_controls(
         || copy.intel_max.clone(),
         |quote| format!("{} · ¢{}", copy.intel, quote.cost),
     );
+    let intel_rect = if compact {
+        Rect::new(476.0, 566.0, 212.0, 59.0)
+    } else {
+        Rect::new(476.0, 598.0, 212.0, 44.0)
+    };
     if button(
         ctx,
-        Rect::new(476.0, 598.0, 212.0, 44.0),
+        intel_rect,
         &label,
         ctx.session.can_buy_reconnaissance(&site.id, ctx.data),
         ButtonTone::Secondary,
@@ -133,10 +138,10 @@ fn draw_open_controls(
             ctx.voyage_plan.description()
         },
         476.0,
-        654.0,
+        if compact { 634.0 } else { 654.0 },
         440.0,
-        30.0,
-        20.0,
+        if compact { 54.0 } else { 30.0 },
+        18.0,
         if ctx.session.crew_fatigue() > 0 {
             visual_theme::warning()
         } else {
@@ -170,7 +175,7 @@ fn draw_contract_heading(copy: &SelectionUiCopy, private_haul: bool) {
             &copy.contract
         },
         44.0,
-        434.0,
+        425.0,
         410.0,
         36.0,
         28.0,
@@ -220,10 +225,10 @@ fn draw_active_contract(ctx: &UiContext<'_>, copy: &SelectionUiCopy, site: &crat
         text(
             &target.display_name,
             44.0,
-            480.0,
+            461.0,
             400.0,
             38.0,
-            25.0,
+            22.0,
             visual_theme::text(),
         );
     }
@@ -236,10 +241,10 @@ fn draw_active_contract(ctx: &UiContext<'_>, copy: &SelectionUiCopy, site: &crat
             &ctx.data.discovery.copy.contract_blocked
         },
         44.0,
-        522.0,
+        498.0,
         398.0,
-        50.0,
-        20.0,
+        56.0,
+        18.0,
         if readiness.contract_accessible {
             visual_theme::text_dim()
         } else {
@@ -253,9 +258,9 @@ fn draw_active_contract(ctx: &UiContext<'_>, copy: &SelectionUiCopy, site: &crat
             .requirements
             .replace("{equipment}", &ctx.session.wreck_equipment(site, ctx.data)),
         44.0,
-        574.0,
+        552.0,
         400.0,
-        26.0,
+        49.0,
         17.0,
         visual_theme::text_dim(),
     );
@@ -268,10 +273,10 @@ fn draw_active_contract(ctx: &UiContext<'_>, copy: &SelectionUiCopy, site: &crat
                 + ctx.session.next_contract_streak_bonus()
         ),
         44.0,
-        600.0,
+        609.0,
         400.0,
-        30.0,
         24.0,
+        18.0,
         visual_theme::text(),
     );
 }
@@ -289,7 +294,7 @@ fn draw_private_toggle(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
     );
     if button(
         ctx,
-        Rect::new(44.0, 640.0, 400.0, 44.0),
+        Rect::new(44.0, 640.0, 400.0, preparation_button_height(ctx)),
         &label,
         true,
         ButtonTone::Secondary,
@@ -313,12 +318,24 @@ pub(super) fn draw_departure(
         || ctx
             .session
             .can_depart_insured_with_plan(&site.id, ctx.data, ctx.voyage_plan);
+    let shortage;
     let status = if ctx.session.wreck_depleted(&site.id, ctx.data) {
         &ctx.data.discovery.copy.depleted_departure
-    } else if !can_depart {
-        &copy.fuel_short
+    } else if !can_depart && ctx.session.economy.fuel < fuel_required(ctx, site) {
+        shortage = copy.fuel_short.replace(
+            "{fuel}",
+            &(fuel_required(ctx, site) - ctx.session.economy.fuel).to_string(),
+        );
+        &shortage
     } else if !can_pay {
-        &copy.credits_short
+        let needed = ctx
+            .session
+            .insurance_quote_with_plan(&site.id, ctx.data, ctx.voyage_plan)
+            .map_or(0, |quote| {
+                quote.premium.saturating_sub(ctx.session.economy.credits)
+            });
+        shortage = copy.credits_short.replace("{credits}", &needed.to_string());
+        &shortage
     } else if readiness.accessible == 0 {
         &ctx.data.discovery.copy.wasted_trip
     } else if ctx.wreck_selection.details_open && ctx.session.crew_fatigue() > 0 {
@@ -347,12 +364,20 @@ pub(super) fn draw_departure(
     draw_fuel(ctx, site);
     if button(
         ctx,
-        Rect::new(948.0, 640.0, 288.0, 44.0),
+        Rect::new(948.0, 640.0, 288.0, preparation_button_height(ctx)),
         &copy.depart,
         can_depart && can_pay,
         ButtonTone::Primary,
     ) {
         actions.push(ctx.wreck_selection.departure_to(&site.id));
+    }
+}
+
+pub(super) fn preparation_button_height(ctx: &UiContext<'_>) -> f32 {
+    if ctx.ui.scale < 1.0 {
+        59.0
+    } else {
+        46.0
     }
 }
 
@@ -392,9 +417,14 @@ fn draw_insurance_control(
             &copy.off
         }
     );
+    let compact = ctx.ui.scale < 1.0;
     if button(
         ctx,
-        Rect::new(700.0, 598.0, 216.0, 44.0),
+        if compact {
+            Rect::new(700.0, 566.0, 216.0, 59.0)
+        } else {
+            Rect::new(700.0, 598.0, 216.0, 44.0)
+        },
         &label,
         !ctx.wreck_selection.private_haul
             && ctx
