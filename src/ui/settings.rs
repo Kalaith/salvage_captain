@@ -19,6 +19,7 @@ pub fn draw_settings(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
         visual_theme::text_dim(),
     );
 
+    #[cfg(not(target_arch = "wasm32"))]
     draw_setting_row(
         ctx,
         actions,
@@ -26,6 +27,13 @@ pub fn draw_settings(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
         "FULLSCREEN",
         if ctx.fullscreen { "ON" } else { "OFF" },
         UiAction::ToggleFullscreen,
+    );
+    #[cfg(target_arch = "wasm32")]
+    visual_theme::body(
+        "Use Play full screen below the game or Done to leave full screen.",
+        Rect::new(356.0, 246.0, 568.0, 52.0),
+        18.0,
+        visual_theme::text(),
     );
     draw_setting_row(
         ctx,

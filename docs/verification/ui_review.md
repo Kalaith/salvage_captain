@@ -1,5 +1,20 @@
 # UI verification — 2026-10-04
 
+## Browser canvas and picking — 2026-11-18
+
+The current WASM build and generated host ran on local HTTP in Chrome. In
+fullscreen, the canvas CSS dimensions and WebGL viewport agreed at 1280×720,
+960×540 and 1920×1080 at both 1 and 1.5 device pixel ratios. Touching Browse
+Wrecks and Preparation worked at their toolkit-mapped positions after each
+resize, including a 1365×768 letterbox probe. The earlier shrunken scene did
+not recur with the current toolkit.
+
+The baseline called the browser's exitFullscreen API on startup with no
+active fullscreen element. The game now applies only non-window effects in
+WASM and directs players to the host's Play full screen and Done controls.
+The startup fullscreen error disappeared in the rebuilt WASM. Third-party
+widget requests were blocked during the local run.
+
 ## Preparation and phase navigation
 
 Port navigation now sits at the left of the standard header, separate from the

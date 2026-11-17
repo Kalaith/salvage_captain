@@ -53,6 +53,7 @@ pub enum UiAction {
     ExitGame,
     OpenSettings,
     CloseSettings,
+    #[cfg(not(target_arch = "wasm32"))]
     ToggleFullscreen,
     ToggleReducedMotion,
     GoToPort,
@@ -144,6 +145,7 @@ pub struct UiContext<'a> {
     pub save_exists: bool,
     pub settings_open: bool,
     pub help_open: bool,
+    #[cfg(not(target_arch = "wasm32"))]
     pub fullscreen: bool,
     pub reduced_motion: bool,
     pub interaction_enabled: bool,

@@ -50,6 +50,7 @@ impl Game {
             UiAction::CloseSettings => {
                 self.settings_open = false;
             }
+            #[cfg(not(target_arch = "wasm32"))]
             UiAction::ToggleFullscreen => {
                 self.settings.fullscreen = !self.settings.fullscreen;
                 self.settings.apply_display();

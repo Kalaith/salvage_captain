@@ -4,7 +4,7 @@ Reviewed 2026-11-16 against the current source and project plans. Agent-only wor
 ordered by priority: P1 fixes/reliability, then P2 improvements. Verification uses
 local builds and agent-driven input; investigation items are not confirmed bugs.
 
-- [ ] **P1 — Reproduce and fix canvas/picking mismatch.** Use local browser input to compare actual
+- [x] **P1 — Reproduce and fix canvas/picking mismatch.** Use local browser input to compare actual
   canvas coordinates with toolkit transforms at 1280x720, 960x540, 1920x1080, and after resize.
   Diagnose the previously observed fullscreen rendering mismatch without assuming the current
   inventory code is responsible.

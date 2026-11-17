@@ -82,8 +82,10 @@ impl Game {
         let save_exists = save::has_save(&data);
         let mut settings = GameSettings::load(&data.config.game_name);
         settings.sanitize();
-        if macroquad_toolkit::capture::capture_requested("SALVAGE_CAPTAIN") {
-            // The capture wrapper owns the window size and fullscreen mode.
+        if cfg!(target_arch = "wasm32")
+            || macroquad_toolkit::capture::capture_requested("SALVAGE_CAPTAIN")
+        {
+            // The browser host or capture wrapper owns the canvas dimensions.
             settings.apply_effects();
         } else {
             settings.apply_display();
@@ -180,6 +182,7 @@ impl Game {
             save_exists: self.save_exists,
             settings_open: self.settings_open,
             help_open: self.help_open,
+            #[cfg(not(target_arch = "wasm32"))]
             fullscreen: self.settings.fullscreen,
             reduced_motion: self.settings.reduced_motion,
             interaction_enabled: true,
