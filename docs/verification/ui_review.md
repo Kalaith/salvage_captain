@@ -15,6 +15,11 @@ WASM and directs players to the host's Play full screen and Done controls.
 The startup fullscreen error disappeared in the rebuilt WASM. Third-party
 widget requests were blocked during the local run.
 
+A follow-up Chrome run found that the host's Done button intercepted the Port
+menu at 1280×720 and 960×540. The WebGL headers now reserve the upper-right
+corner for the host. Fullscreen touch checks covered Pause, Help, Close Help,
+Resume, and Preparation from Port and the wreck board.
+
 ## Compact debrief rows — 2026-11-18
 
 The 960×540 dense and low-funds captures show complete breakdown yields, exact

@@ -1,9 +1,10 @@
 //! Thin port status strip; materials live in Service and market copy in its hover hint.
 
 use super::*;
+use crate::ui::header::HOST_CONTROLS_INSET;
 
-pub(super) const LOG_RECT: Rect = Rect::new(1112.0, 4.0, 88.0, 44.0);
-pub(super) const MENU_RECT: Rect = Rect::new(1208.0, 4.0, 48.0, 44.0);
+pub(super) const LOG_RECT: Rect = Rect::new(1112.0 - HOST_CONTROLS_INSET, 4.0, 88.0, 44.0);
+pub(super) const MENU_RECT: Rect = Rect::new(1208.0 - HOST_CONTROLS_INSET, 4.0, 48.0, 44.0);
 pub(super) const TITLE_RECT: Rect = Rect::new(24.0, 4.0, 204.0, 44.0);
 
 pub fn draw_header(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
@@ -79,6 +80,13 @@ pub fn draw_header(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
         actions.push(UiAction::TogglePause);
     }
     for y in [20.0, 26.0, 32.0] {
-        draw_line(1223.0, y, 1241.0, y, 1.5, visual_theme::text());
+        draw_line(
+            MENU_RECT.x + 15.0,
+            y,
+            MENU_RECT.x + 33.0,
+            y,
+            1.5,
+            visual_theme::text(),
+        );
     }
 }

@@ -2,6 +2,13 @@
 
 use super::*;
 
+// The generated WebGL host places its fullscreen exit over the top-right corner.
+pub(crate) const HOST_CONTROLS_INSET: f32 = if cfg!(target_arch = "wasm32") {
+    104.0
+} else {
+    0.0
+};
+
 pub(super) fn draw_header(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
     let screen = active_screen(ctx);
     if matches!(screen, GameState::Travel | GameState::ReturnTravel) {
@@ -138,18 +145,24 @@ pub(crate) fn draw_standard_header(
         actions.push(nav.action.clone());
     }
     if nav.pause_enabled {
-        if button(
-            ctx,
-            Rect::new(1198.0, 12.0, 54.0, 44.0),
-            "",
-            true,
-            ButtonTone::Secondary,
-        ) {
-            actions.push(UiAction::TogglePause);
-        }
-        for y in [25.0, 34.0, 43.0] {
-            draw_line(1214.0, y, 1236.0, y, 2.0, visual_theme::text());
-        }
+        draw_menu_button(ctx, actions);
+    }
+}
+
+fn draw_menu_button(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
+    let rect = Rect::new(1198.0 - HOST_CONTROLS_INSET, 12.0, 54.0, 44.0);
+    if button(ctx, rect, "", true, ButtonTone::Secondary) {
+        actions.push(UiAction::TogglePause);
+    }
+    for y in [25.0, 34.0, 43.0] {
+        draw_line(
+            rect.x + 16.0,
+            y,
+            rect.x + 38.0,
+            y,
+            2.0,
+            visual_theme::text(),
+        );
     }
 }
 
@@ -307,25 +320,14 @@ fn draw_salvage_header(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
     draw_line(840.0, 13.0, 840.0, 55.0, 1.0, visual_theme::structure());
     if button(
         ctx,
-        Rect::new(1110.0, 12.0, 74.0, 44.0),
+        Rect::new(1110.0 - HOST_CONTROLS_INSET, 12.0, 74.0, 44.0),
         "LOG",
         true,
         ButtonTone::Secondary,
     ) {
         actions.push(UiAction::ToggleWorkspaceLog);
     }
-    if button(
-        ctx,
-        Rect::new(1198.0, 12.0, 54.0, 44.0),
-        "",
-        true,
-        ButtonTone::Secondary,
-    ) {
-        actions.push(UiAction::TogglePause);
-    }
-    for y in [25.0, 34.0, 43.0] {
-        draw_line(1214.0, y, 1236.0, y, 2.0, visual_theme::text());
-    }
+    draw_menu_button(ctx, actions);
 }
 
 fn draw_salvage_resources(ctx: &UiContext<'_>) {
