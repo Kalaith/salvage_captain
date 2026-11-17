@@ -34,7 +34,7 @@ pub fn draw_header(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
     for (x, width, label, color) in [
         (
             248.0,
-            130.0,
+            344.0,
             format!(
                 "{} {}",
                 ctx.data.port_ui.credits,
@@ -43,7 +43,7 @@ pub fn draw_header(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
             visual_theme::amber(),
         ),
         (
-            398.0,
+            608.0,
             132.0,
             format!(
                 "FUEL {}/{}",
@@ -53,7 +53,7 @@ pub fn draw_header(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
             visual_theme::cyan(),
         ),
         (
-            550.0,
+            760.0,
             132.0,
             format!("HULL {}/{}", ctx.session.hull, hull_max),
             if ctx.session.hull < hull_max {

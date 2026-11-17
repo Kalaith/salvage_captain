@@ -24,7 +24,7 @@ struct PortLayout {
 }
 
 pub fn draw_port(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
-    let layout = port_layout();
+    let layout = port_layout(ctx);
     world::draw_hangar_world(layout.world, &ctx.data.port_ui);
     ship_visual::draw_ship_with_selection(
         layout.ship,
@@ -77,7 +77,19 @@ pub(super) fn market_ticker(ctx: &UiContext<'_>) -> String {
     ctx.session.market_cycle_label()
 }
 
-fn port_layout() -> PortLayout {
+fn port_layout(ctx: &UiContext<'_>) -> PortLayout {
+    let service_compact = ctx.port_tab == PortTab::Service && ctx.ui.scale < 1.0;
+    let (ship, shipyard) = if service_compact {
+        (
+            Rect::new(30.0, 304.0, 636.0, 286.0),
+            Rect::new(610.0, 80.0, 670.0, 516.0),
+        )
+    } else {
+        (
+            Rect::new(46.0, 252.0, 916.0, 410.0),
+            Rect::new(820.0, 80.0, 460.0, 516.0),
+        )
+    };
     PortLayout {
         world: Rect::new(
             0.0,
@@ -85,9 +97,9 @@ fn port_layout() -> PortLayout {
             LOGICAL_WIDTH,
             LOGICAL_HEIGHT - HEADER_HEIGHT,
         ),
-        ship: Rect::new(46.0, 252.0, 916.0, 410.0),
-        cargo_row: cargo_rect(),
-        shipyard: Rect::new(820.0, 80.0, 460.0, 516.0),
+        ship,
+        cargo_row: chrome::dock_rect(ctx, cargo_rect()),
+        shipyard,
     }
 }
 
@@ -107,18 +119,18 @@ impl PortTab {
 pub fn tab_rect(tab: PortTab) -> Rect {
     let (x, width) = match tab {
         PortTab::Hangar => return close_rect(),
-        PortTab::Service => (214.0, 128.0),
-        PortTab::Equipment => (350.0, 148.0),
-        PortTab::Crew => (506.0, 108.0),
+        PortTab::Service => (276.0, 128.0),
+        PortTab::Equipment => (412.0, 166.0),
+        PortTab::Crew => (586.0, 108.0),
     };
     Rect::new(x, 660.0, width, 44.0)
 }
 
 pub fn departure_rect() -> Rect {
-    Rect::new(1056.0, 660.0, 200.0, 44.0)
+    Rect::new(1024.0, 660.0, 232.0, 44.0)
 }
 pub fn cargo_rect() -> Rect {
-    Rect::new(24.0, 660.0, 176.0, 44.0)
+    Rect::new(24.0, 660.0, 238.0, 44.0)
 }
 pub fn close_rect() -> Rect {
     Rect::new(1150.0, 80.0, 112.0, 44.0)

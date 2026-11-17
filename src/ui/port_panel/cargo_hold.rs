@@ -8,19 +8,19 @@ pub(super) fn draw_cargo_hold(ctx: &UiContext<'_>, row: Rect, actions: &mut Vec<
         actions.push(UiAction::TogglePortHold);
     }
     chrome::draw_icon(
-        vec2(row.x + 20.0, row.y + 22.0),
+        vec2(row.x + 20.0, row.center().y),
         chrome::DockIcon::Cargo,
         visual_theme::text_dim(),
     );
     let occupied = ctx.session.internal_cargo_count(ctx.data, None);
     let capacity = ctx.session.internal_cargo_capacity();
     visual_theme::body(
-        &format!("{occupied} / {capacity}"),
-        Rect::new(row.x + 40.0, row.y + 13.0, 58.0, 23.0),
+        &format!("{} {occupied}/{capacity}", copy.hold),
+        Rect::new(row.x + 40.0, row.center().y - 12.0, 178.0, 26.0),
         18.0,
         visual_theme::text(),
     );
-    let meter = Rect::new(row.x + 104.0, row.y + 20.0, 58.0, 4.0);
+    let meter = Rect::new(row.x + 40.0, row.center().y + 16.0, 178.0, 3.0);
     draw_rectangle(
         meter.x,
         meter.y,

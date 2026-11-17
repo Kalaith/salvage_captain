@@ -39,6 +39,14 @@ Preparation capture at 1280×720 shows why coverage is disabled. The shared
 hidden capture processes exited. Formatting, strict Clippy, the source gate and
 six existing wreck selection tests passed.
 
+## Compact Port and Service — 2026-11-18
+
+The 960×540 Service drawer gives the repair scopes, material balances, fuel
+quote and refinery actions more width. The dock shows its full labels and
+keeps its touch areas distinct. Checked standard and low-funds compact
+captures and the 1280×720 full-cell state. Formatting, strict Clippy, the
+source gate and five existing Port checks passed.
+
 ## Preparation and phase navigation
 
 Port navigation now sits at the left of the standard header, separate from the

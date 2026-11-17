@@ -21,7 +21,7 @@ pub fn draw_port_services(ctx: &UiContext<'_>, frame: Rect, actions: &mut Vec<Ui
         .replace("{wear}", &ctx.session.ship_wear().to_string());
     text_at(
         &condition,
-        Rect::new(frame.x, frame.y, frame.w, 28.0),
+        Rect::new(frame.x, frame.y, frame.w, 32.0),
         visual_theme::amber(),
     );
     let fuel = ctx.session.refuel_quote(ctx.data);
@@ -32,7 +32,7 @@ pub fn draw_port_services(ctx: &UiContext<'_>, frame: Rect, actions: &mut Vec<Ui
             ctx.session.economy.fuel,
             ctx.session.max_fuel(ctx.data)
         ),
-        Rect::new(frame.x, 160.0, 246.0, 26.0),
+        Rect::new(frame.x, 160.0, frame.w - 210.0, 26.0),
         visual_theme::text(),
     );
     let label = if fuel.amount > 0 {
@@ -44,7 +44,12 @@ pub fn draw_port_services(ctx: &UiContext<'_>, frame: Rect, actions: &mut Vec<Ui
     };
     if button(
         ctx,
-        Rect::new(frame.right() - 172.0, 156.0, 172.0, 44.0),
+        Rect::new(
+            frame.right() - 200.0,
+            153.0,
+            200.0,
+            if ctx.ui.scale < 1.0 { 59.0 } else { 44.0 },
+        ),
         &label,
         fuel.amount > 0,
         ButtonTone::Secondary,
@@ -56,7 +61,7 @@ pub fn draw_port_services(ctx: &UiContext<'_>, frame: Rect, actions: &mut Vec<Ui
             .fuel_hint
             .replace("{amount}", &fuel.amount.to_string())
             .replace("{cost}", &fuel.cost.to_string()),
-        Rect::new(frame.x, 186.0, 242.0, 22.0),
+        Rect::new(frame.x, 186.0, frame.w - 210.0, 24.0),
         17.0,
         visual_theme::text_dim(),
     );
@@ -82,7 +87,7 @@ fn draw_service(ctx: &UiContext<'_>, card: Rect, plan: ServicePlan, actions: &mu
     panel(card, visual_theme::panel_soft());
     text_at(
         plan.label(),
-        Rect::new(card.x + 10.0, card.y + 5.0, 244.0, 26.0),
+        Rect::new(card.x + 10.0, card.y + 4.0, card.w - 174.0, 28.0),
         visual_theme::text(),
     );
     let scope = match plan {
@@ -108,7 +113,7 @@ fn draw_service(ctx: &UiContext<'_>, card: Rect, plan: ServicePlan, actions: &mu
     };
     visual_theme::body(
         &detail,
-        Rect::new(card.x + 10.0, card.y + 32.0, 244.0, 24.0),
+        Rect::new(card.x + 10.0, card.y + 30.0, card.w - 174.0, 26.0),
         17.0,
         visual_theme::text_dim(),
     );
@@ -119,7 +124,12 @@ fn draw_service(ctx: &UiContext<'_>, card: Rect, plan: ServicePlan, actions: &mu
     };
     if button(
         ctx,
-        Rect::new(card.right() - 156.0, card.y + 7.0, 148.0, 44.0),
+        Rect::new(
+            card.right() - 156.0,
+            card.y + if ctx.ui.scale < 1.0 { 1.0 } else { 7.0 },
+            148.0,
+            if ctx.ui.scale < 1.0 { 56.0 } else { 44.0 },
+        ),
         &label,
         quote.is_due() && affordable,
         ButtonTone::Secondary,
@@ -161,6 +171,7 @@ fn draw_power(ctx: &UiContext<'_>, frame: Rect, actions: &mut Vec<UiAction>) {
     } else {
         format!("{} {} CR", copy.buy_cell, FIELD_POWER_CELL_PRICE)
     };
+    let width = (frame.w - 8.0) * 0.5;
     for (index, (label, enabled, action)) in [
         (
             make_label,
@@ -178,7 +189,12 @@ fn draw_power(ctx: &UiContext<'_>, frame: Rect, actions: &mut Vec<UiAction>) {
     {
         if button(
             ctx,
-            Rect::new(frame.x + index as f32 * 216.0, frame.y + 32.0, 208.0, 44.0),
+            Rect::new(
+                frame.x + index as f32 * (width + 8.0),
+                frame.y + 34.0,
+                width,
+                if ctx.ui.scale < 1.0 { 59.0 } else { 44.0 },
+            ),
             &label,
             enabled,
             ButtonTone::Secondary,

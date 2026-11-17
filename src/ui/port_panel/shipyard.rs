@@ -21,7 +21,9 @@ pub(super) fn draw_shipyard(ctx: &UiContext<'_>, console: Rect, actions: &mut Ve
     if button(ctx, close_rect(), &copy.close, true, ButtonTone::Secondary) {
         actions.push(UiAction::SelectPortTab(PortTab::Hangar));
     }
-    let frame = content_rect();
+    let mut frame = content_rect();
+    frame.x = console.x + 18.0;
+    frame.w = console.w - 36.0;
     match ctx.port_tab {
         PortTab::Hangar => {}
         PortTab::Service => crate::ui::service_panel::draw_port_services(ctx, frame, actions),

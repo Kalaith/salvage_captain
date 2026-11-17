@@ -2,6 +2,14 @@
 
 use super::*;
 
+pub(super) fn dock_rect(ctx: &UiContext<'_>, mut rect: Rect) -> Rect {
+    if ctx.ui.scale < 1.0 {
+        rect.y = 650.0;
+        rect.h = 59.0;
+    }
+    rect
+}
+
 /// Keep the toolkit's button semantics while rendering only the inset face.
 pub(super) fn edge_button(ctx: &UiContext<'_>, hit: Rect, selected: bool, primary: bool) -> bool {
     let face = Rect::new(hit.x, hit.y + 4.0, hit.w, hit.h - 8.0);
@@ -44,35 +52,40 @@ pub(super) fn draw_dock(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
         (PortTab::Equipment, &copy.equipment, DockIcon::Equipment),
         (PortTab::Crew, &copy.crew, DockIcon::Crew),
     ] {
-        let rect = tab_rect(tab);
+        let rect = dock_rect(ctx, tab_rect(tab));
         if edge_button(ctx, rect, ctx.port_tab == tab, false) {
             actions.push(UiAction::SelectPortTab(tab));
         }
         draw_icon(
-            vec2(rect.x + 21.0, rect.y + 22.0),
+            vec2(rect.x + 21.0, rect.center().y),
             icon,
             visual_theme::text_dim(),
         );
         visual_theme::body(
             label,
-            Rect::new(rect.x + 40.0, rect.y + 13.0, rect.w - 44.0, 23.0),
+            Rect::new(rect.x + 40.0, rect.center().y - 12.0, rect.w - 44.0, 27.0),
             18.0,
             visual_theme::text(),
         );
     }
-    let depart = departure_rect();
+    let depart = dock_rect(ctx, departure_rect());
     if edge_button(ctx, depart, false, true) {
         actions.push(UiAction::GoToSites);
     }
     draw_icon(
-        vec2(depart.x + 22.0, depart.y + 22.0),
+        vec2(depart.x + 22.0, depart.center().y),
         DockIcon::Depart,
         visual_theme::safe(),
     );
     visual_theme::body(
         &copy.depart,
-        Rect::new(depart.x + 43.0, depart.y + 12.0, depart.w - 50.0, 24.0),
-        20.0,
+        Rect::new(
+            depart.x + 43.0,
+            depart.center().y - 14.0,
+            depart.w - 50.0,
+            30.0,
+        ),
+        18.0,
         visual_theme::safe(),
     );
 }
@@ -81,11 +94,20 @@ pub(super) fn draw_context_hint(ctx: &UiContext<'_>) {
     let copy = &ctx.data.port_ui;
     let service_hint = format!("{}\n{}", copy.service_hint, market_ticker(ctx));
     let hover = [
-        (tab_rect(PortTab::Service), service_hint.as_str()),
-        (tab_rect(PortTab::Equipment), copy.equipment_hint.as_str()),
-        (tab_rect(PortTab::Crew), copy.dock_crew_hint.as_str()),
-        (departure_rect(), copy.depart_hint.as_str()),
-        (cargo_rect(), copy.hold.as_str()),
+        (
+            dock_rect(ctx, tab_rect(PortTab::Service)),
+            service_hint.as_str(),
+        ),
+        (
+            dock_rect(ctx, tab_rect(PortTab::Equipment)),
+            copy.equipment_hint.as_str(),
+        ),
+        (
+            dock_rect(ctx, tab_rect(PortTab::Crew)),
+            copy.dock_crew_hint.as_str(),
+        ),
+        (dock_rect(ctx, departure_rect()), copy.depart_hint.as_str()),
+        (dock_rect(ctx, cargo_rect()), copy.hold.as_str()),
         (status::TITLE_RECT, copy.checkpoint.as_str()),
         (status::MENU_RECT, copy.pause.as_str()),
     ]

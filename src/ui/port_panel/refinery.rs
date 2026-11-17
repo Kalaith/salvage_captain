@@ -9,6 +9,7 @@ pub(crate) fn draw_refinery_console(ctx: &UiContext<'_>, frame: Rect, actions: &
         Rect::new(frame.x, frame.y, frame.w, 26.0),
         visual_theme::cyan(),
     );
+    let width = (frame.w - 8.0) * 0.5;
     for (index, (resource, action)) in [
         (RefineryResource::Alloy, UiAction::RefineAlloy),
         (RefineryResource::Electronics, UiAction::RefineElectronics),
@@ -26,7 +27,12 @@ pub(crate) fn draw_refinery_console(ctx: &UiContext<'_>, frame: Rect, actions: &
         );
         if button(
             ctx,
-            Rect::new(frame.x + index as f32 * 216.0, frame.y + 30.0, 208.0, 44.0),
+            Rect::new(
+                frame.x + index as f32 * (width + 8.0),
+                frame.y + 30.0,
+                width,
+                if ctx.ui.scale < 1.0 { 59.0 } else { 44.0 },
+            ),
             &label,
             quote.can_refine(),
             ButtonTone::Secondary,
