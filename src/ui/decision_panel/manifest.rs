@@ -5,6 +5,7 @@ use super::*;
 
 pub(super) fn draw_result_manifest(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
     let copy = &ctx.data.debrief_ui;
+    let compact = ctx.ui.scale < 1.0;
     text(
         &copy.cargo,
         Rect::new(32.0, 310.0, 900.0, 32.0),
@@ -67,7 +68,11 @@ pub(super) fn draw_result_manifest(ctx: &UiContext<'_>, actions: &mut Vec<UiActi
             ctx,
             returned,
             object,
-            Rect::new(32.0, 384.0 + index as f32 * 92.0, 1216.0, 84.0),
+            if compact {
+                Rect::new(32.0, 374.0 + index as f32 * 101.0, 1216.0, 96.0)
+            } else {
+                Rect::new(32.0, 384.0 + index as f32 * 92.0, 1216.0, 84.0)
+            },
             credited,
             actions,
         );
@@ -88,11 +93,22 @@ fn draw_result_card(
     if credited {
         draw_rectangle(rect.x, rect.y, 4.0, rect.h, visual_theme::safe());
     }
-    draw_silhouette(Rect::new(rect.x + 16.0, rect.y + 22.0, 52.0, 40.0));
+    let compact = ctx.ui.scale < 1.0;
+    let (name_x, name_width) = if compact {
+        (rect.x + 16.0, 356.0)
+    } else {
+        draw_silhouette(Rect::new(rect.x + 16.0, rect.y + 22.0, 52.0, 40.0));
+        (rect.x + 88.0, 480.0)
+    };
     text(
         object_name(object),
-        Rect::new(rect.x + 88.0, rect.y + 12.0, 480.0, 28.0),
-        24.0,
+        Rect::new(
+            name_x,
+            rect.y + if compact { 6.0 } else { 12.0 },
+            name_width,
+            if compact { 58.0 } else { 28.0 },
+        ),
+        if compact { 20.0 } else { 24.0 },
         visual_theme::text(),
     );
     text(
@@ -101,7 +117,12 @@ fn draw_result_card(
         } else {
             &copy.own_item
         },
-        Rect::new(rect.x + 88.0, rect.y + 46.0, 480.0, 26.0),
+        Rect::new(
+            name_x,
+            rect.y + if compact { 66.0 } else { 46.0 },
+            name_width,
+            26.0,
+        ),
         19.0,
         if credited {
             visual_theme::safe()
@@ -145,10 +166,13 @@ fn draw_choices(
         },
     );
     let install_hint = match module {
-        None => &copy.no_install,
-        Some(_) if installed => &copy.installed,
-        Some(_) if !affordable => &copy.need_credits,
-        Some(module) => &module.display_name,
+        None => copy.no_install.clone(),
+        Some(_) if installed => copy.installed.clone(),
+        Some(module) if !affordable => copy.need_credits.replace(
+            "{credits}",
+            &(module.install_cost - ctx.session.economy.credits).to_string(),
+        ),
+        Some(module) => module.display_name.clone(),
     };
     let choices = [
         (
@@ -160,7 +184,7 @@ fn draw_choices(
         ),
         (
             install_label,
-            install_hint.clone(),
+            install_hint,
             Disposition::Install,
             module.is_some() && !installed && affordable,
             ButtonTone::Secondary,
@@ -175,11 +199,17 @@ fn draw_choices(
             ButtonTone::Secondary,
         ),
     ];
+    let compact = ctx.ui.scale < 1.0;
+    let (strip_width, step, width, height, hint_size) = if compact {
+        (822.0, 270.0, 258.0, 59.0, 17.0)
+    } else {
+        (646.0, 214.0, 202.0, 44.0, 18.0)
+    };
     for (index, (label, hint, disposition, enabled, tone)) in choices.into_iter().enumerate() {
-        let x = rect.right() - 580.0 + index as f32 * 192.0;
+        let x = rect.right() - strip_width + index as f32 * step;
         if button(
             ctx,
-            Rect::new(x, rect.y + 8.0, 180.0, 44.0),
+            Rect::new(x, rect.y + 6.0, width, height),
             &label,
             enabled,
             tone,
@@ -188,8 +218,8 @@ fn draw_choices(
         }
         text(
             &hint,
-            Rect::new(x, rect.y + 57.0, 188.0, 23.0),
-            18.0,
+            Rect::new(x, rect.y + height + 11.0, width, 24.0),
+            hint_size,
             visual_theme::text_dim(),
         );
     }

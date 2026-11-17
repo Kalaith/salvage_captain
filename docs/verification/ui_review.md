@@ -15,6 +15,15 @@ WASM and directs players to the host's Play full screen and Done controls.
 The startup fullscreen error disappeared in the rebuilt WASM. Third-party
 widget requests were blocked during the local run.
 
+## Compact debrief rows — 2026-11-18
+
+The 960×540 dense and low-funds captures show complete breakdown yields, exact
+install credit shortages and 44-pixel action faces. The 1280×720 last-page
+capture confirms the normal rows retain their cargo labels and full yields.
+The shared hidden capture processes exited. Formatting, strict Clippy, the
+source-size gate and three existing disposition and pagination tests passed.
+These captures verify layout. The live disposition journey remains open.
+
 ## Preparation and phase navigation
 
 Port navigation now sits at the left of the standard header, separate from the
