@@ -42,7 +42,7 @@ pub(super) fn draw(ctx: &UiContext<'_>, site: &crate::data::SiteData) {
         &description,
         44.0,
         486.0,
-        400.0,
+        contract_width(ctx),
         100.0,
         22.0,
         visual_theme::text_dim(),
@@ -56,7 +56,7 @@ pub(super) fn draw(ctx: &UiContext<'_>, site: &crate::data::SiteData) {
         ),
         44.0,
         600.0,
-        410.0,
+        contract_width(ctx),
         40.0,
         22.0,
         visual_theme::text(),
@@ -65,15 +65,14 @@ pub(super) fn draw(ctx: &UiContext<'_>, site: &crate::data::SiteData) {
         &ctx.session.route_familiarity_readout(&site.id),
         44.0,
         650.0,
-        410.0,
+        contract_width(ctx),
         30.0,
         20.0,
         visual_theme::text_dim(),
     );
-    draw_record(ctx, site);
 }
 
-fn draw_record(ctx: &UiContext<'_>, site: &crate::data::SiteData) {
+pub(super) fn draw_record(ctx: &UiContext<'_>, site: &crate::data::SiteData) {
     let copy = &ctx.data.selection_ui;
     let recovery = ctx.session.site_recovery_status(&site.id, ctx.data);
     let progress = ctx.session.site_progress.get(&site.id);
@@ -86,7 +85,7 @@ fn draw_record(ctx: &UiContext<'_>, site: &crate::data::SiteData) {
         &copy.progress,
         476.0,
         484.0,
-        440.0,
+        preparation_width(ctx),
         32.0,
         24.0,
         visual_theme::text(),
@@ -95,7 +94,7 @@ fn draw_record(ctx: &UiContext<'_>, site: &crate::data::SiteData) {
         &summary,
         476.0,
         522.0,
-        440.0,
+        preparation_width(ctx),
         34.0,
         22.0,
         visual_theme::text_dim(),
@@ -110,7 +109,7 @@ fn draw_record(ctx: &UiContext<'_>, site: &crate::data::SiteData) {
         ),
         476.0,
         558.0,
-        440.0,
+        preparation_width(ctx),
         35.0,
         22.0,
         visual_theme::text_dim(),
@@ -133,7 +132,7 @@ fn draw_record(ctx: &UiContext<'_>, site: &crate::data::SiteData) {
         &copy.history,
         476.0,
         606.0,
-        440.0,
+        preparation_width(ctx),
         30.0,
         23.0,
         visual_theme::text(),
@@ -142,7 +141,7 @@ fn draw_record(ctx: &UiContext<'_>, site: &crate::data::SiteData) {
         &history,
         476.0,
         644.0,
-        440.0,
+        preparation_width(ctx),
         36.0,
         22.0,
         visual_theme::text_dim(),

@@ -5,6 +5,14 @@ mod vista;
 
 pub(super) fn draw_hangar_world(world: Rect, copy: &crate::data::port_ui::PortUiCopy) {
     draw_rectangle(world.x, world.y, world.w, world.h, visual_theme::space());
+    // Fit the illustrated hangar independently of the controls and mount hit areas.
+    let height = world.bottom();
+    let matrix = Mat4::from_scale(vec3(
+        world.w / REFERENCE_WIDTH,
+        height / REFERENCE_HEIGHT,
+        1.0,
+    ));
+    unsafe { get_internal_gl().quad_gl.push_model_matrix(matrix) };
     vista::draw_orbit();
     draw_bulkhead(copy);
     draw_floor();
@@ -21,6 +29,7 @@ pub(super) fn draw_hangar_world(world: Rect, copy: &crate::data::port_ui::PortUi
             visual_theme::with_alpha(BLACK, index as f32 * 0.035),
         );
     }
+    unsafe { get_internal_gl().quad_gl.pop_model_matrix() };
 }
 
 fn draw_bulkhead(copy: &crate::data::port_ui::PortUiCopy) {

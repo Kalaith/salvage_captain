@@ -3,10 +3,8 @@
 use super::*;
 
 pub(super) fn dock_rect(ctx: &UiContext<'_>, mut rect: Rect) -> Rect {
-    if ctx.ui.scale < 1.0 {
-        rect.y = 650.0;
-        rect.h = 59.0;
-    }
+    rect.h = rect.h.max((44.0 / ctx.ui.scale).ceil());
+    rect.y = ctx.ui.logical_height - rect.h - 16.0;
     rect
 }
 
@@ -46,6 +44,12 @@ pub(super) fn edge_button(ctx: &UiContext<'_>, hit: Rect, selected: bool, primar
     ctx.interaction_enabled && (activated || ctx.pointer.released_on(touch_rect))
 }
 
+fn dock_departure(ctx: &UiContext<'_>) -> Rect {
+    let mut rect = dock_rect(ctx, departure_rect());
+    rect.x = ctx.ui.logical_width - rect.w - 24.0;
+    rect
+}
+
 pub(super) fn draw_dock(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
     let copy = &ctx.data.port_ui;
     for (tab, label, icon) in [
@@ -69,7 +73,7 @@ pub(super) fn draw_dock(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
             visual_theme::text(),
         );
     }
-    let depart = dock_rect(ctx, departure_rect());
+    let depart = dock_departure(ctx);
     if edge_button(ctx, depart, false, true) {
         actions.push(UiAction::GoToSites);
     }
@@ -107,16 +111,16 @@ pub(super) fn draw_context_hint(ctx: &UiContext<'_>) {
             dock_rect(ctx, tab_rect(PortTab::Crew)),
             copy.dock_crew_hint.as_str(),
         ),
-        (dock_rect(ctx, departure_rect()), copy.depart_hint.as_str()),
+        (dock_departure(ctx), copy.depart_hint.as_str()),
         (dock_rect(ctx, cargo_rect()), copy.hold.as_str()),
         (status::TITLE_RECT, copy.checkpoint.as_str()),
-        (status::MENU_RECT, copy.pause.as_str()),
+        (status::menu_rect(ctx), copy.pause.as_str()),
     ]
     .into_iter()
     .find(|(hit, _)| ctx.interaction_enabled && ctx.pointer.hovering_over(*hit));
     if let Some((hit, hint)) = hover {
         let anchor = vec2(
-            hit.x.min(LOGICAL_WIDTH - 340.0),
+            hit.x.min(ctx.ui.logical_width - 340.0),
             if hit.y < HEADER_HEIGHT {
                 HEADER_HEIGHT - 8.0
             } else {
@@ -139,7 +143,15 @@ pub(super) fn draw_context_hint(ctx: &UiContext<'_>) {
         );
     }
     if ctx.message != crate::game::prompts::state_prompt(GameState::Port) {
-        notifications::draw_feedback(ctx, Rect::new(28.0, 600.0, 1224.0, 44.0));
+        notifications::draw_feedback(
+            ctx,
+            Rect::new(
+                28.0,
+                dock_departure(ctx).y - 50.0,
+                ctx.ui.logical_width - 56.0,
+                44.0,
+            ),
+        );
     }
 }
 pub(super) enum DockIcon {

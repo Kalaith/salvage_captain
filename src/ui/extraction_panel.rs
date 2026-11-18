@@ -62,6 +62,9 @@ fn draw_target_summary(
     target: &crate::data::SalvageObjectData,
 ) -> bool {
     let copy = &ctx.data.salvage_ui;
+    let info_width = frame.w - 296.0;
+    let summary_width = (info_width * 0.55).min(275.0);
+    let telemetry_width = (info_width - summary_width).min(220.0);
     let name = if target.workspace_name.is_empty() {
         &target.display_name
     } else {
@@ -69,7 +72,7 @@ fn draw_target_summary(
     };
     visual_theme::body(
         name,
-        Rect::new(frame.x + 18.0, frame.y + 8.0, 275.0, 58.0),
+        Rect::new(frame.x + 18.0, frame.y + 8.0, summary_width, 58.0),
         22.0,
         visual_theme::text(),
     );
@@ -78,7 +81,7 @@ fn draw_target_summary(
             "{} {} cr  ·  {}P per pull",
             copy.value, target.sale_value, target.energy_cost,
         ),
-        Rect::new(frame.x + 18.0, frame.y + 65.0, 275.0, 29.0),
+        Rect::new(frame.x + 18.0, frame.y + 65.0, summary_width, 29.0),
         17.0,
         visual_theme::text(),
     );
@@ -94,7 +97,7 @@ fn draw_target_summary(
             duration,
             mode.short_label()
         ),
-        Rect::new(frame.x + 18.0, frame.y + 99.0, 275.0, 48.0),
+        Rect::new(frame.x + 18.0, frame.y + 99.0, summary_width, 48.0),
         20.0,
         visual_theme::text_dim(),
     );
@@ -108,7 +111,12 @@ fn draw_target_summary(
     );
     visual_theme::body(
         &format!("{} {}", copy.danger, risk),
-        Rect::new(frame.x + 302.0, frame.y + 10.0, 220.0, 50.0),
+        Rect::new(
+            frame.x + 36.0 + summary_width,
+            frame.y + 10.0,
+            telemetry_width,
+            50.0,
+        ),
         18.0,
         if target.hazard.is_some() {
             visual_theme::warning()
@@ -132,7 +140,12 @@ fn draw_target_summary(
     };
     visual_theme::body(
         blocked.as_deref().unwrap_or(&hazard),
-        Rect::new(frame.x + 302.0, frame.y + 62.0, 216.0, 85.0),
+        Rect::new(
+            frame.x + 36.0 + summary_width,
+            frame.y + 62.0,
+            telemetry_width,
+            85.0,
+        ),
         17.0,
         if blocked.is_some() || target.hazard.is_some() {
             visual_theme::warning()
@@ -265,6 +278,19 @@ fn draw_commands(
 }
 
 pub fn draw_details(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
+    draw_rectangle(
+        0.0,
+        84.0,
+        ctx.ui.logical_width,
+        ctx.ui.logical_height - 84.0,
+        visual_theme::with_alpha(BLACK, 0.76),
+    );
+    with_ui_offset(ctx, ctx.center_offset(), |local| {
+        draw_details_sheet(local, actions)
+    });
+}
+
+fn draw_details_sheet(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
     let Some(target_id) = ctx.workspace_selected_target else {
         return;
     };
@@ -272,13 +298,6 @@ pub fn draw_details(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
         return;
     };
     let copy = &ctx.data.salvage_ui;
-    draw_rectangle(
-        0.0,
-        84.0,
-        LOGICAL_WIDTH,
-        LOGICAL_HEIGHT - 84.0,
-        visual_theme::with_alpha(BLACK, 0.76),
-    );
     let frame = Rect::new(240.0, 120.0, 800.0, 536.0);
     visual_theme::surface(frame);
     visual_theme::body(

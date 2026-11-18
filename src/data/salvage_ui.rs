@@ -50,6 +50,7 @@ pub struct SalvageUiCopy {
     pub field_costs: String,
     pub latest_action: String,
     pub landscape_guide: String,
+    pub small_viewport_guide: String,
 }
 
 #[derive(Debug, Clone, Deserialize)]

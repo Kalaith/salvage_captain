@@ -6,10 +6,17 @@ use crate::ui::decision_panel::navigation::{ManifestPage, PAGE_SIZE};
 
 pub(super) fn draw_manifest(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
     let copy = &ctx.data.salvage_ui.inventory_copy;
-    visual_theme::surface(Rect::new(496.0, 84.0, 760.0, 588.0));
+    let bottom = inventory_bottom(ctx);
+    let width = manifest_width(ctx);
+    visual_theme::surface(Rect::new(
+        manifest_left(ctx) - 20.0,
+        84.0,
+        width + 40.0,
+        bottom - 84.0,
+    ));
     visual_theme::body(
         &copy.cargo_title,
-        Rect::new(516.0, 102.0, 320.0, 40.0),
+        Rect::new(manifest_left(ctx), 102.0, 320.0, 40.0),
         26.0,
         visual_theme::text(),
     );
@@ -18,13 +25,13 @@ pub(super) fn draw_manifest(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
     if count == 0 {
         visual_theme::body(
             &copy.empty,
-            Rect::new(536.0, 272.0, 680.0, 40.0),
+            Rect::new(manifest_left(ctx) + 20.0, 272.0, width - 40.0, 40.0),
             30.0,
             visual_theme::text(),
         );
         visual_theme::body(
             &copy.empty_hint,
-            Rect::new(536.0, 322.0, 660.0, 60.0),
+            Rect::new(manifest_left(ctx) + 20.0, 322.0, width - 60.0, 60.0),
             21.0,
             visual_theme::text_dim(),
         );
@@ -38,10 +45,30 @@ pub(super) fn draw_manifest(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
         {
             draw_cargo_card(ctx, cargo, index, actions);
         }
-        draw_cargo_actions(ctx, actions);
-        draw_pagination(ctx, actions, count);
     }
-    draw_navigation(ctx, actions);
+    if count > 0 {
+        let visible = (count - page * PAGE_SIZE).min(PAGE_SIZE);
+        let rows_end = 152.0 + visible as f32 * row_step(ctx);
+        with_ui_offset(ctx, vec2(0.0, rows_end + 8.0 - 454.0), |lower| {
+            draw_cargo_actions(lower, actions);
+            draw_pagination(lower, actions, count);
+        });
+    }
+    with_ui_offset(ctx, vec2(0.0, bottom - 672.0), |lower| {
+        draw_navigation(lower, actions);
+    });
+}
+
+fn manifest_left(ctx: &UiContext<'_>) -> f32 {
+    hold_width(ctx) + 66.0
+}
+
+fn manifest_width(ctx: &UiContext<'_>) -> f32 {
+    ctx.ui.logical_width - manifest_left(ctx) - 44.0
+}
+
+fn row_step(ctx: &UiContext<'_>) -> f32 {
+    ((inventory_bottom(ctx) - 378.0) / PAGE_SIZE as f32).min(102.0)
 }
 
 fn draw_cargo_card(
@@ -54,11 +81,12 @@ fn draw_cargo_card(
         return;
     };
     let copy = &ctx.data.salvage_ui.inventory_copy;
+    let step = row_step(ctx);
     let rect = Rect::new(
-        516.0,
-        152.0 + (index % PAGE_SIZE) as f32 * 102.0,
-        720.0,
-        90.0,
+        manifest_left(ctx),
+        152.0 + (index % PAGE_SIZE) as f32 * step,
+        manifest_width(ctx),
+        step - 6.0,
     );
     let selected = ctx.selected_inventory_item == Some(cargo.object_id.as_str());
     draw_rectangle(rect.x, rect.y, rect.w, rect.h, visual_theme::panel_soft());
@@ -89,7 +117,7 @@ fn draw_cargo_card(
     );
     visual_theme::body(
         name,
-        Rect::new(rect.x + 54.0, rect.y + 10.0, 466.0, 30.0),
+        Rect::new(rect.x + 54.0, rect.y + 10.0, rect.w - 242.0, 30.0),
         24.0,
         visual_theme::text(),
     );
@@ -124,25 +152,16 @@ fn draw_cargo_card(
         .replace("{value}", &value.to_string())
         .replace("{width}", &shape.width.to_string())
         .replace("{height}", &shape.height.to_string());
+    let status = if cargo.status == CargoStatus::Pending {
+        &copy.unplaced
+    } else {
+        &copy.secured
+    };
     visual_theme::body(
-        &detail,
-        Rect::new(rect.x + 54.0, rect.y + 38.0, 650.0, 26.0),
+        &format!("{detail}  /  {status}"),
+        Rect::new(rect.x + 54.0, rect.y + 38.0, rect.w - 68.0, 26.0),
         19.0,
         visual_theme::text_dim(),
-    );
-    visual_theme::body(
-        if cargo.status == CargoStatus::Pending {
-            &copy.unplaced
-        } else {
-            &copy.secured
-        },
-        Rect::new(rect.x + 54.0, rect.y + 64.0, 650.0, 24.0),
-        18.0,
-        if cargo.status == CargoStatus::Pending {
-            visual_theme::amber()
-        } else {
-            visual_theme::text_dim()
-        },
     );
 }
 
@@ -159,7 +178,7 @@ fn draw_cargo_actions(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
     let moving = ctx.dragged_item.is_some();
     visual_theme::body(
         &copy.selected.replace("{number}", &(index + 1).to_string()),
-        Rect::new(516.0, 454.0, 720.0, 32.0),
+        Rect::new(manifest_left(ctx), 454.0, manifest_width(ctx), 32.0),
         20.0,
         visual_theme::cyan(),
     );
@@ -168,23 +187,24 @@ fn draw_cargo_actions(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
         .salvage_objects
         .get(&cargo.object_id)
         .is_some_and(|object| object.rotatable);
-    for (offset, label, enabled, tone, action) in [
+    let button_step = ((manifest_width(ctx) + 12.0) / 3.0).min(244.0);
+    for (column, label, enabled, tone, action) in [
         (
-            0.0,
+            0,
             &copy.move_item,
             !moving,
             ButtonTone::Secondary,
             UiAction::BeginDrag(cargo.object_id.clone()),
         ),
         (
-            244.0,
+            1,
             &copy.rotate_item,
             rotatable,
             ButtonTone::Secondary,
             UiAction::Rotate(cargo.object_id.clone()),
         ),
         (
-            488.0,
+            2,
             &copy.discard_item,
             !moving,
             ButtonTone::Warning,
@@ -193,7 +213,12 @@ fn draw_cargo_actions(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
     ] {
         if button(
             ctx,
-            Rect::new(516.0 + offset, 489.0, 232.0, 54.0),
+            Rect::new(
+                manifest_left(ctx) + column as f32 * button_step,
+                489.0,
+                button_step - 12.0,
+                54.0,
+            ),
             label,
             enabled,
             tone,
@@ -216,13 +241,18 @@ fn draw_pagination(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>, count: usiz
         .replace("{pages}", &pages.to_string());
     visual_theme::body(
         &label,
-        Rect::new(1070.0, 562.0, 166.0, 30.0),
+        Rect::new(ctx.ui.logical_width - 210.0, 562.0, 166.0, 30.0),
         21.0,
         visual_theme::text_dim(),
     );
     for (next, x, label, enabled) in [
-        (false, 516.0, &copy.previous, page > 0),
-        (true, 688.0, &copy.next, page + 1 < pages),
+        (false, manifest_left(ctx), &copy.previous, page > 0),
+        (
+            true,
+            manifest_left(ctx) + 172.0,
+            &copy.next,
+            page + 1 < pages,
+        ),
     ] {
         if button(
             ctx,
@@ -242,14 +272,19 @@ fn draw_navigation(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
     if pending > 0 {
         visual_theme::body(
             &copy.inventory_copy.pending_hint,
-            Rect::new(840.0, 99.0, 396.0, 49.0),
+            Rect::new(
+                ctx.ui.logical_width - 360.0,
+                99.0 - inventory_bottom(ctx) + 672.0,
+                316.0,
+                49.0,
+            ),
             17.0,
             visual_theme::amber(),
         );
     }
     if button(
         ctx,
-        Rect::new(516.0, 615.0, 240.0, 54.0),
+        Rect::new(manifest_left(ctx), 615.0, 240.0, 54.0),
         &copy.back_to_wreck,
         ctx.dragged_item.is_none(),
         ButtonTone::Secondary,
@@ -271,7 +306,7 @@ fn draw_navigation(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
     };
     if button(
         ctx,
-        Rect::new(976.0, 615.0, 260.0, 54.0),
+        Rect::new(ctx.ui.logical_width - 304.0, 615.0, 260.0, 54.0),
         label,
         ctx.dragged_item.is_none(),
         tone,

@@ -9,8 +9,8 @@ use crate::ui::{self, UiAction, UiContext};
 use macroquad::prelude::*;
 use macroquad_toolkit::assets::AssetManager;
 use macroquad_toolkit::debug::DebugOverlay;
-use macroquad_toolkit::prelude::{begin_virtual_ui_frame, end_virtual_ui_frame};
 use macroquad_toolkit::settings::GameSettings;
+use macroquad_toolkit::ui::{end_virtual_ui_frame, Pointer, ScreenFit, VirtualUi};
 
 mod actions;
 mod briefing;
@@ -138,10 +138,18 @@ impl Game {
         self.exit_requested
     }
 
-    pub fn update(&mut self, dt: f32) {
-        if screen_height() > screen_width() {
+    pub fn frame(&mut self, dt: f32) {
+        let viewport = ScreenFit::FULL_HD.viewport();
+        if screen_height() > screen_width() || !ui::fits_play_area(&viewport) {
+            clear_background(ui::visual_theme::space());
+            ui::draw_viewport_guide(&self.data);
             return;
         }
+        self.update(dt);
+        self.draw(&viewport);
+    }
+
+    fn update(&mut self, dt: f32) {
         self.debug.record_frame(dt);
         self.update_runtime(dt);
         if is_key_pressed(KeyCode::Escape) {
@@ -162,19 +170,9 @@ impl Game {
         }
     }
 
-    pub fn draw(&mut self) {
-        clear_background(ui::visual_theme::space());
-        if screen_height() > screen_width() {
-            ui::draw_landscape_guide(&self.data);
-            return;
-        }
-        macroquad_toolkit::ui::set_ui_text_scale_for_screen(
-            ui::LOGICAL_WIDTH,
-            ui::LOGICAL_HEIGHT,
-            1.5,
-        );
-        let virtual_ui = begin_virtual_ui_frame(ui::LOGICAL_WIDTH, ui::LOGICAL_HEIGHT);
-        let pointer = macroquad_toolkit::ui::Pointer::read(|point| virtual_ui.screen_to_ui(point));
+    fn draw(&mut self, viewport: &VirtualUi) {
+        viewport.begin();
+        let pointer = Pointer::read(|point| viewport.screen_to_ui(point));
         let context = UiContext {
             data: &self.data,
             session: &self.session,
@@ -199,7 +197,7 @@ impl Game {
                 || touches()
                     .iter()
                     .any(|touch| touch.phase == TouchPhase::Started),
-            ui: &virtual_ui,
+            ui: viewport,
             travel_elapsed: self.travel_elapsed,
             return_elapsed: self.return_elapsed,
             workspace_elapsed: self.workspace_elapsed,

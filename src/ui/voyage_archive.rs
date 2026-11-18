@@ -28,8 +28,8 @@ pub fn draw_voyage_archive(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
     draw_rectangle(
         0.0,
         top,
-        LOGICAL_WIDTH,
-        LOGICAL_HEIGHT - top,
+        ctx.ui.logical_width,
+        ctx.ui.logical_height - top,
         visual_theme::space(),
     );
     text(
@@ -46,18 +46,19 @@ pub fn draw_voyage_archive(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
     );
     if button(
         ctx,
-        Rect::new(1032.0, 88.0, 220.0, 48.0),
+        Rect::new(ctx.ui.logical_width - 248.0, 88.0, 220.0, 48.0),
         &copy.close,
         true,
         ButtonTone::Secondary,
     ) {
         actions.push(UiAction::ToggleVoyageArchive);
     }
+    let tab_step = (ctx.ui.logical_width - 40.0) * 0.25;
     for (index, tab) in ArchiveTab::ALL.into_iter().enumerate() {
         control(
             ctx,
             actions,
-            Rect::new(28.0 + index as f32 * 310.0, 158.0, 294.0, 48.0),
+            Rect::new(28.0 + index as f32 * tab_step, 158.0, tab_step - 16.0, 48.0),
             &copy.tabs[index],
             state.tab == tab,
             ArchiveAction::Tab(tab),
@@ -70,7 +71,12 @@ pub fn draw_voyage_archive(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
     }
     text(
         &copy.hints[state.tab as usize],
-        Rect::new(30.0, 680.0, 1220.0, 30.0),
+        Rect::new(
+            30.0,
+            ctx.ui.logical_height - 40.0,
+            ctx.ui.logical_width - 60.0,
+            30.0,
+        ),
         18.0,
         visual_theme::text(),
     );

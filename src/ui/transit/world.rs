@@ -13,11 +13,11 @@ pub(super) fn draw_world(
     draw_rectangle(
         0.0,
         84.0,
-        LOGICAL_WIDTH,
-        LOGICAL_HEIGHT - 84.0,
+        ctx.ui.logical_width,
+        ctx.ui.logical_height - 84.0,
         visual_theme::space(),
     );
-    draw_distant_space(progress, ctx.reduced_motion);
+    draw_distant_space(ctx.size(), progress, ctx.reduced_motion);
     if leg == FlightLeg::Homebound {
         destination::draw_yard(frame.destination);
     } else {
@@ -34,19 +34,19 @@ pub(super) fn draw_world(
         draw_wake(frame.ship, progress);
     }
     ship_visual::draw_flight_ship(frame.ship, ctx.session, ctx.data, elapsed);
-    draw_foreground(progress, ctx.reduced_motion);
+    draw_foreground(ctx.size(), progress, ctx.reduced_motion);
 }
 
-fn draw_distant_space(progress: f32, reduced_motion: bool) {
+fn draw_distant_space(size: Vec2, progress: f32, reduced_motion: bool) {
     // Broad, dim masses put depth behind the machinery without competing with it.
     draw_circle(934.0, 315.0, 192.0, Color::new(0.023, 0.062, 0.084, 1.0));
     draw_circle(955.0, 305.0, 174.0, Color::new(0.031, 0.083, 0.108, 1.0));
     draw_circle(998.0, 291.0, 173.0, visual_theme::space());
     for layer in 0..3 {
         let offset = layout::scenery_offset(progress, layer, reduced_motion);
-        for index in 0..36 {
-            let x = ((index * 127 + layer * 59) as f32 - offset).rem_euclid(1380.0) - 50.0;
-            let y = 94.0 + ((index * 83 + layer * 113) % 460) as f32;
+        for index in 0..(size.x / 36.0).ceil() as usize {
+            let x = ((index * 127 + layer * 59) as f32 - offset).rem_euclid(size.x + 100.0) - 50.0;
+            let y = 94.0 + ((index * 83 + layer * 113) as f32).rem_euclid(size.y - 260.0);
             let alpha = 0.17 + layer as f32 * 0.12;
             let color = visual_theme::with_alpha(visual_theme::text_dim(), alpha);
             let trail = if reduced_motion || progress >= 1.0 {
@@ -59,7 +59,7 @@ fn draw_distant_space(progress: f32, reduced_motion: bool) {
     }
     let drift = layout::scenery_offset(progress, 0, reduced_motion);
     for index in 0..5 {
-        let x = (510.0 + index as f32 * 189.0 - drift).rem_euclid(1440.0);
+        let x = (510.0 + index as f32 * 189.0 - drift).rem_euclid(size.x + 160.0);
         let y = 230.0 + (index % 3) as f32 * 87.0;
         draw_triangle(
             vec2(x, y),
@@ -92,11 +92,11 @@ fn draw_wake(ship: Rect, progress: f32) {
     }
 }
 
-fn draw_foreground(progress: f32, reduced_motion: bool) {
+fn draw_foreground(size: Vec2, progress: f32, reduced_motion: bool) {
     let offset = layout::scenery_offset(progress, 2, reduced_motion);
-    for index in 0..4 {
-        let x = (index as f32 * 420.0 + 70.0 - offset).rem_euclid(1660.0) - 180.0;
-        let y = 542.0 - (index % 2) as f32 * 24.0;
+    for index in 0..(size.x / 420.0).ceil() as usize {
+        let x = (index as f32 * 420.0 + 70.0 - offset).rem_euclid(size.x + 380.0) - 180.0;
+        let y = size.y - 178.0 - (index % 2) as f32 * 24.0;
         draw_triangle(
             vec2(x, y),
             vec2(x + 76.0, y - 16.0),

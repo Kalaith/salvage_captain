@@ -98,7 +98,7 @@ pub fn draw_transit(ctx: &UiContext<'_>, leg: FlightLeg, actions: &mut Vec<UiAct
         ctx.return_elapsed
     };
     let progress = leg.progress(elapsed);
-    let layout = layout::transit_layout(progress, ctx.reduced_motion);
+    let layout = layout::transit_layout_for(ctx.size(), progress, ctx.reduced_motion);
     world::draw_world(
         ctx,
         leg,
@@ -134,7 +134,7 @@ pub fn draw_transit(ctx: &UiContext<'_>, leg: FlightLeg, actions: &mut Vec<UiAct
         if let Some(expedition) = &ctx.session.expedition {
             visual_theme::body(
                 &format!("{} {}%", copy.danger, expedition.risk.danger_score),
-                Rect::new(1030.0, 118.0, 220.0, 34.0),
+                Rect::new(ctx.ui.logical_width - 250.0, 118.0, 220.0, 34.0),
                 25.0,
                 if expedition.risk.danger_score >= 30 {
                     visual_theme::warning()
@@ -146,7 +146,7 @@ pub fn draw_transit(ctx: &UiContext<'_>, leg: FlightLeg, actions: &mut Vec<UiAct
         if ctx.session.crew_fatigue_danger_delta() > 0 {
             visual_theme::body(
                 &ctx.data.salvage_ui.crew_tired,
-                Rect::new(1030.0, 160.0, 220.0, 30.0),
+                Rect::new(ctx.ui.logical_width - 250.0, 160.0, 220.0, 30.0),
                 21.0,
                 visual_theme::warning(),
             );
@@ -162,7 +162,15 @@ pub fn draw_transit(ctx: &UiContext<'_>, leg: FlightLeg, actions: &mut Vec<UiAct
     draw_progress(ctx, leg, layout, progress);
     draw_commands(ctx, leg, layout, progress, site.is_some(), actions);
     if ctx.feedback_warning || leg == FlightLeg::Homebound {
-        notifications::draw_feedback(ctx, Rect::new(24.0, 514.0, 1228.0, 52.0));
+        notifications::draw_feedback(
+            ctx,
+            Rect::new(
+                24.0,
+                layout.summary.y - 60.0,
+                ctx.ui.logical_width - 52.0,
+                52.0,
+            ),
+        );
     }
 }
 
@@ -187,7 +195,7 @@ fn draw_progress(
     };
     visual_theme::body(
         phase,
-        Rect::new(rect.x + 20.0, rect.y + 10.0, 650.0, 32.0),
+        Rect::new(rect.x + 20.0, rect.y + 10.0, rect.w - 114.0, 32.0),
         24.0,
         visual_theme::text(),
     );

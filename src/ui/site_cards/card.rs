@@ -25,8 +25,8 @@ pub(super) fn draw(
     text(
         &site.display_name,
         rect.x + 18.0,
-        rect.y + 102.0,
-        366.0,
+        (rect.bottom() - 112.0).max(rect.y + 26.0),
+        rect.w - 34.0,
         35.0,
         23.0,
         visual_theme::text(),
@@ -38,8 +38,8 @@ pub(super) fn draw(
             details::site_departure_danger(site, ctx.session, ctx.data, ctx.voyage_plan)
         ),
         rect.x + 18.0,
-        rect.y + 146.0,
-        178.0,
+        rect.bottom() - 68.0,
+        rect.w * 0.5 - 22.0,
         30.0,
         23.0,
         danger_color(details::site_departure_danger(
@@ -51,9 +51,9 @@ pub(super) fn draw(
     );
     text(
         &format!("{} {}", copy.fuel, fuel_required(ctx, site)),
-        rect.x + 208.0,
-        rect.y + 146.0,
-        180.0,
+        rect.center().x,
+        rect.bottom() - 68.0,
+        rect.w * 0.5 - 14.0,
         30.0,
         23.0,
         if ctx.session.economy.fuel < fuel_required(ctx, site) {
@@ -66,8 +66,8 @@ pub(super) fn draw(
     text(
         &readiness.label(ctx.data),
         rect.x + 18.0,
-        rect.y + 180.0,
-        366.0,
+        rect.bottom() - 34.0,
+        rect.w - 34.0,
         33.0,
         18.0,
         if readiness.remaining > 0 && readiness.accessible == 0 {
@@ -88,7 +88,7 @@ pub(super) fn draw(
         } else {
             &copy.select
         },
-        rect.x + 274.0,
+        rect.right() - 126.0,
         rect.y + 6.0,
         118.0,
         25.0,
@@ -103,16 +103,27 @@ pub(super) fn draw(
 
 fn draw_illustration(site: &crate::data::SiteData, rect: Rect) {
     // A dark field, distant stars and loose fragments separate hull depth from the UI.
+    let art_height = rect.h - 145.0;
+    if art_height < 22.0 {
+        return;
+    }
     for index in 0..18 {
-        let x = rect.x + 14.0 + ((index * 83 + 17) % 370) as f32;
-        let y = rect.y + 12.0 + ((index * 31) % 80) as f32;
+        let x = rect.x + 14.0 + ((index * 83 + 17) as f32).rem_euclid(rect.w - 28.0);
+        let y = rect.y + 32.0 + ((index * 31) as f32).rem_euclid(art_height);
         draw_circle(x, y, 1.0, visual_theme::structure_light());
     }
-    let hull = Rect::new(rect.x + 36.0, rect.y + 12.0, 328.0, 82.0);
+    let hull_width = (rect.w - 48.0).min(art_height * 4.0);
+    let hull_height = art_height.min(hull_width * 0.46);
+    let hull = Rect::new(
+        rect.center().x - hull_width * 0.5,
+        rect.y + 32.0 + (art_height - hull_height) * 0.5,
+        hull_width,
+        hull_height,
+    );
     wreck_silhouette::draw_wreck(hull, &site.visual_theme);
     draw_rectangle(
         rect.x + 22.0,
-        rect.y + 84.0,
+        hull.bottom() - 7.0,
         12.0,
         7.0,
         visual_theme::structure(),
@@ -134,7 +145,7 @@ fn draw_lifecycle(ctx: &UiContext<'_>, site: &crate::data::SiteData, rect: Rect)
         &lifecycle,
         rect.x + 18.0,
         rect.y + 6.0,
-        245.0,
+        rect.w - 150.0,
         24.0,
         18.0,
         visual_theme::cyan(),

@@ -38,7 +38,7 @@ pub(super) fn draw_cargo_hold(ctx: &UiContext<'_>, row: Rect, actions: &mut Vec<
     if !ctx.port_hold_expanded {
         return;
     }
-    let popup = Rect::new(28.0, 362.0, 510.0, 226.0);
+    let popup = Rect::new(28.0, row.y - 298.0, 510.0, 226.0);
     visual_theme::surface(popup);
     text_at(
         &format!("{} / L{}", copy.cargo_map, ctx.session.cargo_bay_level()),

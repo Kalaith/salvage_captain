@@ -35,7 +35,17 @@ pub(super) fn draw(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
             _ => (copy.income.as_slice(), income_values(&ctx.session.career)),
         }
     };
-    metric_grid(Rect::new(28.0, 282.0, 1224.0, 378.0), fields, &values, 3);
+    metric_grid(
+        Rect::new(
+            28.0,
+            282.0,
+            ctx.ui.logical_width - 56.0,
+            (ctx.ui.logical_height - 342.0).min(420.0),
+        ),
+        fields,
+        &values,
+        3,
+    );
 }
 
 fn career_values(ctx: &UiContext<'_>) -> Vec<String> {
@@ -157,12 +167,15 @@ pub(super) fn draw_awards(ctx: &UiContext<'_>) {
         24.0,
         visual_theme::cyan(),
     );
+    let width = (ctx.ui.logical_width - 68.0) * 0.5;
+    let step =
+        ((ctx.ui.logical_height - 330.0) / CareerAward::ALL.len().div_ceil(2) as f32).min(104.0);
     for (index, award) in CareerAward::ALL.into_iter().enumerate() {
         let rect = Rect::new(
-            28.0 + (index % 2) as f32 * 618.0,
-            280.0 + (index / 2) as f32 * 96.0,
-            606.0,
-            84.0,
+            28.0 + (index % 2) as f32 * (width + 12.0),
+            268.0 + (index / 2) as f32 * step,
+            width,
+            step - 8.0,
         );
         let earned = award.is_earned(stats);
         draw_rectangle(rect.x, rect.y, rect.w, rect.h, visual_theme::panel());
@@ -185,7 +198,7 @@ pub(super) fn draw_awards(ctx: &UiContext<'_>) {
         );
         text(
             if earned { &copy.earned } else { &copy.pending },
-            Rect::new(rect.x + 420.0, rect.y + 14.0, 175.0, 27.0),
+            Rect::new(rect.right() - 186.0, rect.y + 14.0, 175.0, 27.0),
             18.0,
             if earned {
                 visual_theme::safe()
@@ -195,7 +208,7 @@ pub(super) fn draw_awards(ctx: &UiContext<'_>) {
         );
         text(
             &copy.award_requirements[index],
-            Rect::new(rect.x + 18.0, rect.y + 48.0, 570.0, 29.0),
+            Rect::new(rect.x + 18.0, rect.y + 48.0, rect.w - 36.0, 29.0),
             20.0,
             visual_theme::text(),
         );

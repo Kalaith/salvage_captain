@@ -6,10 +6,16 @@ pub fn draw_pause(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
     draw_rectangle(
         0.0,
         0.0,
-        LOGICAL_WIDTH,
-        LOGICAL_HEIGHT,
+        ctx.ui.logical_width,
+        ctx.ui.logical_height,
         visual_theme::with_alpha(visual_theme::space(), 0.82),
     );
+    with_ui_offset(ctx, ctx.center_offset(), |local| {
+        draw_pause_sheet(local, actions)
+    });
+}
+
+fn draw_pause_sheet(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
     panel_title(
         Rect::new(240.0, 104.0, 800.0, 520.0),
         crate::state::pause::TITLE,
@@ -67,11 +73,16 @@ pub fn draw_help(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
     draw_rectangle(
         0.0,
         0.0,
-        LOGICAL_WIDTH,
-        LOGICAL_HEIGHT,
+        ctx.ui.logical_width,
+        ctx.ui.logical_height,
         visual_theme::with_alpha(visual_theme::space(), 0.88),
     );
-    let frame = Rect::new(222.0, 96.0, 836.0, 528.0);
+    let frame = Rect::new(
+        (ctx.ui.logical_width - 836.0) * 0.5,
+        (ctx.ui.logical_height - 528.0) * 0.5,
+        836.0,
+        528.0,
+    );
     panel_title(frame, "HELP // TOUCH PATH");
     let screen = if ctx.state == GameState::Pause {
         ctx.resume_state

@@ -5,16 +5,16 @@ use super::*;
 
 pub(super) fn draw_result_manifest(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
     let copy = &ctx.data.debrief_ui;
-    let compact = ctx.ui.scale < 1.0;
+    let compact = ctx.compact();
     text(
         &copy.cargo,
-        Rect::new(32.0, 310.0, 900.0, 32.0),
+        Rect::new(32.0, 326.0, (ctx.ui.logical_width - 410.0).min(900.0), 32.0),
         26.0,
         visual_theme::text(),
     );
     text(
         &copy.cargo_hint,
-        Rect::new(32.0, 344.0, 864.0, 28.0),
+        Rect::new(32.0, 353.0, (ctx.ui.logical_width - 410.0).min(864.0), 28.0),
         19.0,
         visual_theme::text_dim(),
     );
@@ -69,9 +69,19 @@ pub(super) fn draw_result_manifest(ctx: &UiContext<'_>, actions: &mut Vec<UiActi
             returned,
             object,
             if compact {
-                Rect::new(32.0, 374.0 + index as f32 * 101.0, 1216.0, 96.0)
+                Rect::new(
+                    32.0,
+                    386.0 + index as f32 * 90.0,
+                    ctx.ui.logical_width - 64.0,
+                    84.0,
+                )
             } else {
-                Rect::new(32.0, 384.0 + index as f32 * 92.0, 1216.0, 84.0)
+                Rect::new(
+                    32.0,
+                    386.0 + index as f32 * 92.0,
+                    ctx.ui.logical_width - 64.0,
+                    84.0,
+                )
             },
             credited,
             actions,
@@ -93,9 +103,9 @@ fn draw_result_card(
     if credited {
         draw_rectangle(rect.x, rect.y, 4.0, rect.h, visual_theme::safe());
     }
-    let compact = ctx.ui.scale < 1.0;
+    let compact = ctx.compact();
     let (name_x, name_width) = if compact {
-        (rect.x + 16.0, 356.0)
+        (rect.x + 16.0, 290.0)
     } else {
         draw_silhouette(Rect::new(rect.x + 16.0, rect.y + 22.0, 52.0, 40.0));
         (rect.x + 88.0, 480.0)
@@ -119,7 +129,7 @@ fn draw_result_card(
         },
         Rect::new(
             name_x,
-            rect.y + if compact { 66.0 } else { 46.0 },
+            rect.y + if compact { 56.0 } else { 46.0 },
             name_width,
             26.0,
         ),
@@ -199,9 +209,15 @@ fn draw_choices(
             ButtonTone::Secondary,
         ),
     ];
-    let compact = ctx.ui.scale < 1.0;
+    let compact = ctx.compact();
     let (strip_width, step, width, height, hint_size) = if compact {
-        (822.0, 270.0, 258.0, 59.0, 17.0)
+        (
+            rect.w - 320.0,
+            (rect.w - 320.0) / 3.0,
+            (rect.w - 320.0) / 3.0 - 12.0,
+            52.0,
+            17.0,
+        )
     } else {
         (646.0, 214.0, 202.0, 44.0, 18.0)
     };
@@ -240,17 +256,27 @@ fn draw_pagination(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
         .replace("{pages}", &pages.to_string());
     text(
         &label,
-        Rect::new(912.0, 348.0, 336.0, 30.0),
+        Rect::new(ctx.ui.logical_width - 368.0, 348.0, 336.0, 30.0),
         20.0,
         visual_theme::text_dim(),
     );
     for (next, x, label, enabled) in [
-        (false, 912.0, &copy.previous, page > 0),
-        (true, 1084.0, &copy.next, page + 1 < pages),
+        (
+            false,
+            ctx.ui.logical_width - 368.0,
+            &copy.previous,
+            page > 0,
+        ),
+        (
+            true,
+            ctx.ui.logical_width - 196.0,
+            &copy.next,
+            page + 1 < pages,
+        ),
     ] {
         if button(
             ctx,
-            Rect::new(x, 300.0, 164.0, 44.0),
+            Rect::new(x, 316.0, 164.0, 44.0),
             label,
             enabled,
             ButtonTone::Secondary,

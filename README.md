@@ -31,7 +31,7 @@ panels.
 | Placement / inventory | Place a pending item in the hold or decide how secured cargo affects the return; the hold grid or selected cargo row is dominant. | Tap a valid grid cell to commit placement; `RETURN WITH HAUL` remains visible with return fuel, risk, and policy. | Rotate, Drop, page navigation, and cargo details support the selected item only. | Tap the grid or one contextual cargo action; valid/invalid shapes, labels, and cancellation remain visible without hover. |
 | Debrief | Resolve each returned item while understanding the settled voyage outcome; cargo disposition is dominant. | `SELL`, `INSTALL`, or `BREAK DOWN`, with exact value, price, prerequisite, and yield beside each choice. | Contract result, return risk, voyage journal, and pagination support the decision. | Tap one equally legible disposition, then page or return to Port; the item row and totals update. |
 
-Layout and camera complete the briefs above. At 1280×720, Port gives the
+Layout and camera complete the briefs above. At 1920×1080, Port gives the
 hangar the full width until a right-side drawer opens; wreck selection uses
 three comparison cards above one departure/preparation area; transit gives
 the ship and destination most of the canvas. Salvage uses a fixed side-on
@@ -49,11 +49,13 @@ treatment with `DEPART`, `SCAN`, `EXTRACT`, placement, arrival, or disposition.
 Overlays suppress gameplay input until their visible `CLOSE`, `BACK`, or
 `RESUME` control is used.
 
-The normal design canvas is 1280×720 logical pixels. Compact layouts are
-verified at a 960×540 landscape canvas. The project target is 44 CSS-pixel
-touch areas and 16 CSS-pixel essential body text. In portrait the game pauses
-and asks the player to rotate the display. Embedded and fullscreen WebGL use
-the same toolkit viewport and pointer conversion.
+The desktop window requests a 1920×1080 client area. The game uses the toolkit's
+`ScreenFit::FULL_HD` viewport, with one layout unit per window pixel at Full
+HD. The hangar, transit scene, and salvage cutaway use the space around
+fixed-size controls. Embedded and fullscreen WebGL use the same camera and
+pointer conversion. Landscape layouts support a 960×540 minimum. Below that
+space the game asks the player to enlarge the window, and portrait asks them
+to rotate the display.
 
 Select a target and tap LOAD CARGO, LOCK CLAMP, or ENGAGE TOW. In CHOOSE HOLD
 SPACE, tap a grid cell for its top-left corner; ROTATE changes orientation.

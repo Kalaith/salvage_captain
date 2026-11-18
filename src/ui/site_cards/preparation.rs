@@ -4,7 +4,6 @@ use super::*;
 use crate::data::selection_ui::SelectionUiCopy;
 
 pub(super) fn draw(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>, site: &crate::data::SiteData) {
-    draw_contract(ctx, actions, site);
     if !ctx.wreck_selection.preparation_open {
         draw_collapsed_summary(ctx, actions, site);
         return;
@@ -20,7 +19,12 @@ fn draw_collapsed_summary(
     let copy = &ctx.data.selection_ui;
     if button(
         ctx,
-        Rect::new(476.0, 428.0, 200.0, preparation_button_height(ctx)),
+        Rect::new(
+            476.0,
+            428.0,
+            preparation_width(ctx) * 0.5 - 8.0,
+            preparation_button_height(ctx),
+        ),
         &copy.preparation,
         true,
         ButtonTone::Secondary,
@@ -37,7 +41,7 @@ fn draw_collapsed_summary(
         ),
         476.0,
         494.0,
-        440.0,
+        preparation_width(ctx),
         30.0,
         20.0,
         visual_theme::text(),
@@ -50,7 +54,7 @@ fn draw_collapsed_summary(
         },
         476.0,
         532.0,
-        440.0,
+        preparation_width(ctx),
         30.0,
         19.0,
         visual_theme::text_dim(),
@@ -67,7 +71,7 @@ fn draw_collapsed_summary(
         },
         476.0,
         570.0,
-        440.0,
+        preparation_width(ctx),
         64.0,
         18.0,
         if is_tired {
@@ -93,7 +97,7 @@ fn draw_open_controls(
         27.0,
         visual_theme::text(),
     );
-    let compact = ctx.ui.scale < 1.0;
+    let compact = ctx.compact();
     for (row, label, action) in [
         (
             0,
@@ -107,9 +111,19 @@ fn draw_open_controls(
         ),
     ] {
         let rect = if compact {
-            Rect::new(476.0 + row as f32 * 224.0, 496.0, 216.0, 59.0)
+            Rect::new(
+                476.0 + row as f32 * (preparation_width(ctx) * 0.5 + 4.0),
+                496.0,
+                preparation_width(ctx) * 0.5 - 4.0,
+                59.0,
+            )
         } else {
-            Rect::new(476.0, 486.0 + row as f32 * 56.0, 440.0, 44.0)
+            Rect::new(
+                476.0,
+                486.0 + row as f32 * 56.0,
+                preparation_width(ctx),
+                44.0,
+            )
         };
         if button(ctx, rect, &label, true, ButtonTone::Secondary) {
             actions.push(action);
@@ -121,7 +135,7 @@ fn draw_open_controls(
         |quote| format!("{} · ¢{}", copy.intel, quote.cost),
     );
     let intel_rect = if compact {
-        Rect::new(476.0, 566.0, 212.0, 59.0)
+        Rect::new(476.0, 566.0, preparation_width(ctx) * 0.5 - 4.0, 59.0)
     } else {
         Rect::new(476.0, 598.0, 212.0, 44.0)
     };
@@ -143,7 +157,7 @@ fn draw_open_controls(
         },
         476.0,
         if compact { 634.0 } else { 654.0 },
-        440.0,
+        preparation_width(ctx),
         if compact { 54.0 } else { 30.0 },
         18.0,
         if ctx.session.crew_fatigue() > 0 {
@@ -154,24 +168,28 @@ fn draw_open_controls(
     );
 }
 
-fn draw_contract(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>, site: &crate::data::SiteData) {
+pub(super) fn draw_contract(
+    ctx: &UiContext<'_>,
+    actions: &mut Vec<UiAction>,
+    site: &crate::data::SiteData,
+) {
     let copy = &ctx.data.selection_ui;
     let private_haul = ctx.wreck_selection.private_haul;
-    draw_contract_heading(copy, private_haul);
+    draw_contract_heading(ctx, copy, private_haul);
     let progress = ctx.session.site_progress.get(&site.id);
     let completed = progress.is_some_and(|p| p.contract_completed);
     let failed = progress.is_some_and(|p| p.contract_failed);
     if private_haul {
-        draw_private_contract(copy);
+        draw_private_contract(ctx, copy);
     } else if completed || failed || site.contract_target.is_none() {
-        draw_contract_status(copy, completed, failed);
+        draw_contract_status(ctx, copy, completed, failed);
     } else {
         draw_active_contract(ctx, copy, site);
     }
     draw_private_toggle(ctx, actions);
 }
 
-fn draw_contract_heading(copy: &SelectionUiCopy, private_haul: bool) {
+fn draw_contract_heading(ctx: &UiContext<'_>, copy: &SelectionUiCopy, private_haul: bool) {
     text(
         if private_haul {
             &copy.private_haul
@@ -180,26 +198,31 @@ fn draw_contract_heading(copy: &SelectionUiCopy, private_haul: bool) {
         },
         44.0,
         425.0,
-        410.0,
+        contract_width(ctx),
         36.0,
         28.0,
         visual_theme::text(),
     );
 }
 
-fn draw_private_contract(copy: &SelectionUiCopy) {
+fn draw_private_contract(ctx: &UiContext<'_>, copy: &SelectionUiCopy) {
     text(
         &copy.private_hint,
         44.0,
         486.0,
-        398.0,
+        contract_width(ctx),
         110.0,
         24.0,
         visual_theme::text_dim(),
     );
 }
 
-fn draw_contract_status(copy: &SelectionUiCopy, completed: bool, failed: bool) {
+fn draw_contract_status(
+    ctx: &UiContext<'_>,
+    copy: &SelectionUiCopy,
+    completed: bool,
+    failed: bool,
+) {
     let status = if completed {
         &copy.completed
     } else if failed {
@@ -207,12 +230,20 @@ fn draw_contract_status(copy: &SelectionUiCopy, completed: bool, failed: bool) {
     } else {
         &copy.no_contract
     };
-    text(status, 44.0, 486.0, 400.0, 45.0, 24.0, visual_theme::text());
+    text(
+        status,
+        44.0,
+        486.0,
+        contract_width(ctx),
+        45.0,
+        24.0,
+        visual_theme::text(),
+    );
     text(
         &copy.no_contract,
         44.0,
         542.0,
-        398.0,
+        contract_width(ctx),
         70.0,
         22.0,
         visual_theme::text_dim(),
@@ -230,7 +261,7 @@ fn draw_active_contract(ctx: &UiContext<'_>, copy: &SelectionUiCopy, site: &crat
             &target.display_name,
             44.0,
             461.0,
-            400.0,
+            contract_width(ctx),
             38.0,
             22.0,
             visual_theme::text(),
@@ -246,7 +277,7 @@ fn draw_active_contract(ctx: &UiContext<'_>, copy: &SelectionUiCopy, site: &crat
         },
         44.0,
         498.0,
-        398.0,
+        contract_width(ctx),
         56.0,
         18.0,
         if readiness.contract_accessible {
@@ -263,7 +294,7 @@ fn draw_active_contract(ctx: &UiContext<'_>, copy: &SelectionUiCopy, site: &crat
             .replace("{equipment}", &ctx.session.wreck_equipment(site, ctx.data)),
         44.0,
         552.0,
-        400.0,
+        contract_width(ctx),
         49.0,
         17.0,
         visual_theme::text_dim(),
@@ -278,7 +309,7 @@ fn draw_active_contract(ctx: &UiContext<'_>, copy: &SelectionUiCopy, site: &crat
         ),
         44.0,
         609.0,
-        400.0,
+        contract_width(ctx),
         24.0,
         18.0,
         visual_theme::text(),
@@ -298,7 +329,12 @@ fn draw_private_toggle(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
     );
     if button(
         ctx,
-        Rect::new(44.0, 640.0, 400.0, preparation_button_height(ctx)),
+        Rect::new(
+            44.0,
+            640.0,
+            contract_width(ctx),
+            preparation_button_height(ctx),
+        ),
         &label,
         true,
         ButtonTone::Secondary,
@@ -378,7 +414,7 @@ pub(super) fn draw_departure(
 }
 
 pub(super) fn preparation_button_height(ctx: &UiContext<'_>) -> f32 {
-    if ctx.ui.scale < 1.0 {
+    if ctx.compact() {
         59.0
     } else {
         46.0
@@ -421,11 +457,16 @@ fn draw_insurance_control(
             &copy.off
         }
     );
-    let compact = ctx.ui.scale < 1.0;
+    let compact = ctx.compact();
     if button(
         ctx,
         if compact {
-            Rect::new(700.0, 566.0, 216.0, 59.0)
+            Rect::new(
+                480.0 + preparation_width(ctx) * 0.5,
+                566.0,
+                preparation_width(ctx) * 0.5 - 4.0,
+                59.0,
+            )
         } else {
             Rect::new(700.0, 598.0, 216.0, 44.0)
         },

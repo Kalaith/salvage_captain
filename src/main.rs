@@ -4,15 +4,9 @@ use macroquad::prelude::*;
 use macroquad_toolkit::capture;
 
 use salvage_captain::game::Game;
-use salvage_captain::ui;
 
 fn window_conf() -> Conf {
-    capture::capture_window_conf(
-        "SALVAGE_CAPTAIN",
-        "Salvage Captain",
-        ui::LOGICAL_WIDTH as i32,
-        ui::LOGICAL_HEIGHT as i32,
-    )
+    capture::capture_window_conf("SALVAGE_CAPTAIN", "Salvage Captain", 1920, 1080)
 }
 
 #[macroquad::main(window_conf)]
@@ -22,8 +16,7 @@ async fn main() {
         for config in configs {
             game.begin_capture_scene(&config.scene);
             capture::run_capture_once(&config, |dt| {
-                game.update(dt);
-                game.draw();
+                game.frame(dt);
             })
             .await;
         }
@@ -32,8 +25,7 @@ async fn main() {
 
     loop {
         let dt = get_frame_time().min(0.1);
-        game.update(dt);
-        game.draw();
+        game.frame(dt);
         if game.exit_requested() {
             break;
         }

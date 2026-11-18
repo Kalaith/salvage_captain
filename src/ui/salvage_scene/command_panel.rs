@@ -86,8 +86,13 @@ pub(super) fn draw_command_panel(
     }
 }
 
-pub(super) fn draw_notice(ctx: &UiContext<'_>) {
-    let rect = Rect::new(24.0, 496.0, 1228.0, 48.0);
+pub(super) fn draw_notice(ctx: &UiContext<'_>, layout: SalvageLayout) {
+    let rect = Rect::new(
+        24.0,
+        layout.command.y - 56.0,
+        ctx.ui.logical_width - 52.0,
+        48.0,
+    );
     if ctx.feedback_warning || ctx.workspace_notice_timer <= 0.0 || ctx.workspace_notice.is_empty()
     {
         super::super::notifications::draw_feedback(ctx, rect);

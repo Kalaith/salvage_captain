@@ -10,7 +10,6 @@ mod selection;
 pub use selection::{SelectionAction, WreckSelection};
 
 pub fn draw_site_selection(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
-    let copy = &ctx.data.selection_ui;
     let blocked = ctx
         .session
         .discovery_block_reason(crate::data::discovery::LeadKind::Local, ctx.data)
@@ -26,11 +25,14 @@ pub fn draw_site_selection(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
         ctx.message
     };
     if ctx.feedback_warning {
-        notifications::draw_feedback(ctx, Rect::new(24.0, 80.0, 1232.0, 40.0));
+        notifications::draw_feedback(
+            ctx,
+            Rect::new(24.0, 80.0, ctx.ui.logical_width - 48.0, 40.0),
+        );
     } else if !message.is_empty() {
         visual_theme::body(
             message,
-            Rect::new(28.0, 86.0, 1224.0, 36.0),
+            Rect::new(28.0, 86.0, ctx.ui.logical_width - 56.0, 36.0),
             21.0,
             visual_theme::text_dim(),
         );
@@ -51,17 +53,38 @@ pub fn draw_site_selection(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
             ctx,
             actions,
             site,
-            card_rect(index),
+            board_card(ctx, index),
             selected.is_some_and(|s| s.id == site.id),
         );
     }
     if let Some(site) = selected {
-        visual_theme::surface(Rect::new(24.0, 416.0, 1232.0, 280.0));
+        let top = ctx.ui.logical_height - 304.0;
+        visual_theme::surface(Rect::new(24.0, top, ctx.ui.logical_width - 48.0, 284.0));
+        with_ui_offset(ctx, vec2(0.0, top - 416.0), |lower| {
+            draw_inspector(lower, actions, site);
+        });
+    }
+}
+
+fn draw_inspector(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>, site: &crate::data::SiteData) {
+    let right_offset = ctx.ui.logical_width - REFERENCE_WIDTH;
+    let middle_offset = right_offset * 0.5;
+    if ctx.wreck_selection.details_open || ctx.wreck_selection.archived {
+        details::draw(ctx, site);
+    } else {
+        preparation::draw_contract(ctx, actions, site);
+    }
+    with_ui_offset(ctx, vec2(middle_offset, 0.0), |middle| {
         if ctx.wreck_selection.details_open || ctx.wreck_selection.archived {
-            details::draw(ctx, site);
+            details::draw_record(middle, site);
         } else {
-            preparation::draw(ctx, actions, site);
+            preparation::draw(middle, actions, site);
         }
+        if !ctx.wreck_selection.archived {
+            draw_inspector_toggle(middle, actions);
+        }
+    });
+    with_ui_offset(ctx, vec2(right_offset, 0.0), |right| {
         if ctx.wreck_selection.archived {
             text(
                 &ctx.data.discovery.copy.depleted_departure,
@@ -72,34 +95,58 @@ pub fn draw_site_selection(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
                 27.0,
                 visual_theme::text_dim(),
             );
-            return;
-        }
-        preparation::draw_departure(ctx, actions, site);
-        let (label, action) = if ctx.wreck_selection.details_open {
-            (copy.back.as_str(), SelectionAction::ToggleDetails)
-        } else if ctx.wreck_selection.preparation_open {
-            (
-                copy.close_preparation.as_str(),
-                SelectionAction::TogglePreparation,
-            )
         } else {
-            (copy.details.as_str(), SelectionAction::ToggleDetails)
-        };
-        if button(
-            ctx,
-            Rect::new(
-                696.0,
-                428.0,
-                220.0,
-                preparation::preparation_button_height(ctx),
-            ),
-            label,
-            true,
-            ButtonTone::Secondary,
-        ) {
-            actions.push(UiAction::WreckSelection(action));
+            preparation::draw_departure(right, actions, site);
         }
+    });
+}
+
+fn draw_inspector_toggle(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
+    let copy = &ctx.data.selection_ui;
+    let (label, action) = if ctx.wreck_selection.details_open {
+        (copy.back.as_str(), SelectionAction::ToggleDetails)
+    } else if ctx.wreck_selection.preparation_open {
+        (
+            copy.close_preparation.as_str(),
+            SelectionAction::TogglePreparation,
+        )
+    } else {
+        (copy.details.as_str(), SelectionAction::ToggleDetails)
+    };
+    let width = preparation_width(ctx);
+    if button(
+        ctx,
+        Rect::new(
+            484.0 + width * 0.5,
+            428.0,
+            width * 0.5 - 8.0,
+            preparation::preparation_button_height(ctx),
+        ),
+        label,
+        true,
+        ButtonTone::Secondary,
+    ) {
+        actions.push(UiAction::WreckSelection(action));
     }
+}
+
+fn contract_width(ctx: &UiContext<'_>) -> f32 {
+    400.0 + ((ctx.ui.logical_width - REFERENCE_WIDTH) * 0.5).min(0.0)
+}
+
+fn preparation_width(ctx: &UiContext<'_>) -> f32 {
+    440.0 + ((ctx.ui.logical_width - REFERENCE_WIDTH) * 0.5).min(0.0)
+}
+
+fn board_card(ctx: &UiContext<'_>, index: usize) -> Rect {
+    let width = (ctx.ui.logical_width - 80.0) / 3.0;
+    let top = 184.0;
+    Rect::new(
+        24.0 + index as f32 * (width + 16.0),
+        top,
+        width,
+        ctx.ui.logical_height - 322.0 - top,
+    )
 }
 
 pub fn card_rect(index: usize) -> Rect {

@@ -47,7 +47,7 @@ pub fn draw_section_nav(
     if ctx.session.crew_fatigue_danger_delta() > 0 {
         visual_theme::body(
             &ctx.data.salvage_ui.crew_tired,
-            Rect::new(1020.0, 108.0, 220.0, 28.0),
+            Rect::new(ctx.ui.logical_width - 260.0, 108.0, 220.0, 28.0),
             20.0,
             visual_theme::warning(),
         );

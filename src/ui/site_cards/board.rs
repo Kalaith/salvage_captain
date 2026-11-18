@@ -149,7 +149,7 @@ pub(super) fn draw_toolbar(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
         ),
         974.0,
         134.0,
-        282.0,
+        ctx.ui.logical_width - 998.0,
         32.0,
         22.0,
         visual_theme::text_dim(),
@@ -158,7 +158,12 @@ pub(super) fn draw_toolbar(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
 
 pub(super) fn draw_empty(ctx: &UiContext<'_>) {
     let copy = &ctx.data.discovery.copy;
-    visual_theme::surface(Rect::new(24.0, 184.0, 1232.0, 512.0));
+    visual_theme::surface(Rect::new(
+        24.0,
+        184.0,
+        ctx.ui.logical_width - 48.0,
+        ctx.ui.logical_height - 208.0,
+    ));
     text(
         if ctx.wreck_selection.archived {
             &copy.archive_empty
@@ -167,7 +172,7 @@ pub(super) fn draw_empty(ctx: &UiContext<'_>) {
         },
         64.0,
         266.0,
-        1140.0,
+        ctx.ui.logical_width - 128.0,
         90.0,
         32.0,
         visual_theme::text(),
@@ -176,7 +181,7 @@ pub(super) fn draw_empty(ctx: &UiContext<'_>) {
         &copy.tutorial,
         64.0,
         398.0,
-        1100.0,
+        ctx.ui.logical_width - 128.0,
         170.0,
         27.0,
         visual_theme::text_dim(),

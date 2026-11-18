@@ -3,11 +3,13 @@
 use super::*;
 
 // The generated WebGL host places its fullscreen exit over the top-right corner.
-pub(crate) const HOST_CONTROLS_INSET: f32 = if cfg!(target_arch = "wasm32") {
-    104.0
-} else {
-    0.0
-};
+pub(crate) fn host_controls_inset(ctx: &UiContext<'_>) -> f32 {
+    if cfg!(target_arch = "wasm32") {
+        104.0 / ctx.ui.scale
+    } else {
+        0.0
+    }
+}
 
 pub(super) fn draw_header(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
     let screen = active_screen(ctx);
@@ -87,9 +89,9 @@ pub(crate) struct HeaderNavigation<'a> {
     pub pause_enabled: bool,
 }
 
-pub(crate) fn draw_menu_header() {
+pub(crate) fn draw_menu_header(ctx: &UiContext<'_>) {
     panel(
-        Rect::new(0.0, 0.0, LOGICAL_WIDTH, 68.0),
+        Rect::new(0.0, 0.0, ctx.ui.logical_width, 68.0),
         visual_theme::panel(),
     );
     visual_theme::body(
@@ -115,7 +117,7 @@ pub(crate) fn draw_standard_header(
     nav: HeaderNavigation<'_>,
 ) {
     panel(
-        Rect::new(0.0, 0.0, LOGICAL_WIDTH, 68.0),
+        Rect::new(0.0, 0.0, ctx.ui.logical_width, 68.0),
         visual_theme::panel(),
     );
     let title_x = if nav.label.is_empty() { 28.0 } else { 124.0 };
@@ -150,7 +152,12 @@ pub(crate) fn draw_standard_header(
 }
 
 fn draw_menu_button(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
-    let rect = Rect::new(1198.0 - HOST_CONTROLS_INSET, 12.0, 54.0, 44.0);
+    let rect = Rect::new(
+        ctx.ui.logical_width - 82.0 - host_controls_inset(ctx),
+        12.0,
+        54.0,
+        44.0,
+    );
     if button(ctx, rect, "", true, ButtonTone::Secondary) {
         actions.push(UiAction::TogglePause);
     }
@@ -224,7 +231,12 @@ fn draw_resources(ctx: &UiContext<'_>) {
             visual_theme::text_dim(),
         ),
     ];
-    for (x, width, label, value, color) in resources {
+    let resource_start = 364.0;
+    let menu_left = ctx.ui.logical_width - 82.0 - host_controls_inset(ctx);
+    let fit = ((menu_left - 12.0 - resource_start) / 714.0).min(1.0);
+    for (start, span, label, value, color) in resources {
+        let x = resource_start + (start - resource_start) * fit;
+        let width = span * fit;
         draw_line(
             x - 14.0,
             13.0,
@@ -264,12 +276,20 @@ fn active_screen(ctx: &UiContext<'_>) -> GameState {
 }
 
 pub(super) fn draw_footer(ctx: &UiContext<'_>) {
-    notifications::draw_feedback(ctx, Rect::new(24.0, 676.0, 1232.0, 38.0));
+    notifications::draw_feedback(
+        ctx,
+        Rect::new(
+            24.0,
+            ctx.ui.logical_height - 44.0,
+            ctx.ui.logical_width - 48.0,
+            38.0,
+        ),
+    );
 }
 
 fn draw_salvage_header(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
     panel(
-        Rect::new(0.0, 0.0, LOGICAL_WIDTH, 68.0),
+        Rect::new(0.0, 0.0, ctx.ui.logical_width, 68.0),
         visual_theme::panel(),
     );
     visual_theme::body(
@@ -288,7 +308,12 @@ fn draw_salvage_header(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
     draw_salvage_resources(ctx);
     if button(
         ctx,
-        Rect::new(1110.0 - HOST_CONTROLS_INSET, 12.0, 74.0, 44.0),
+        Rect::new(
+            ctx.ui.logical_width - 170.0 - host_controls_inset(ctx),
+            12.0,
+            74.0,
+            44.0,
+        ),
         "LOG",
         true,
         ButtonTone::Secondary,
@@ -352,7 +377,10 @@ fn draw_salvage_resources(ctx: &UiContext<'_>) {
             visual_theme::text_dim(),
         ),
     ];
-    for (x, width, label, color) in resources {
+    let fit = ((ctx.ui.logical_width - 190.0 - host_controls_inset(ctx) - 246.0) / 712.0).min(1.0);
+    for (start, span, label, color) in resources {
+        let x = 246.0 + (start - 246.0) * fit;
+        let width = span * fit;
         draw_line(
             x - 12.0,
             13.0,

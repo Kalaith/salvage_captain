@@ -3,6 +3,19 @@
 use super::*;
 
 pub fn draw_details(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
+    draw_rectangle(
+        0.0,
+        84.0,
+        ctx.ui.logical_width,
+        ctx.ui.logical_height - 84.0,
+        visual_theme::with_alpha(BLACK, 0.76),
+    );
+    with_ui_offset(ctx, ctx.center_offset(), |local| {
+        draw_details_sheet(local, actions)
+    });
+}
+
+fn draw_details_sheet(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
     let Some(expedition) = &ctx.session.expedition else {
         return;
     };
@@ -10,13 +23,6 @@ pub fn draw_details(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
         return;
     };
     let copy = &ctx.data.transit_ui;
-    draw_rectangle(
-        0.0,
-        84.0,
-        LOGICAL_WIDTH,
-        LOGICAL_HEIGHT - 84.0,
-        visual_theme::with_alpha(BLACK, 0.76),
-    );
     visual_theme::surface(Rect::new(220.0, 112.0, 840.0, 548.0));
     visual_theme::body(
         &copy.route_heading,

@@ -31,7 +31,7 @@ pub(super) fn draw(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
             copy.of,
             total.div_ceil(ARCHIVE_PAGE_SIZE)
         ),
-        Rect::new(838.0, 228.0, 404.0, 30.0),
+        Rect::new(ctx.ui.logical_width - 442.0, 228.0, 404.0, 30.0),
         21.0,
         visual_theme::text(),
     );
@@ -55,7 +55,12 @@ pub(super) fn draw(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
     {
         if button(
             ctx,
-            Rect::new(28.0 + index as f32 * 188.0, 624.0, 176.0, 44.0),
+            Rect::new(
+                28.0 + index as f32 * 188.0,
+                journal_content_bottom(ctx),
+                176.0,
+                44.0,
+            ),
             label,
             enabled,
             ButtonTone::Secondary,
@@ -71,7 +76,12 @@ pub(super) fn draw(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
 fn draw_empty(ctx: &UiContext<'_>) {
     let copy = &ctx.data.journal_ui;
     let empty = ctx.session.voyage_log.is_empty();
-    visual_theme::surface(Rect::new(28.0, 284.0, 1224.0, 376.0));
+    visual_theme::surface(Rect::new(
+        28.0,
+        284.0,
+        ctx.ui.logical_width - 56.0,
+        ctx.ui.logical_height - 344.0,
+    ));
     text(
         if empty {
             &copy.empty_title
@@ -109,7 +119,8 @@ fn draw_row(
     selected: bool,
 ) {
     let record = &ctx.session.voyage_log[index];
-    let rect = Rect::new(28.0, 278.0 + row as f32 * 68.0, 364.0, 60.0);
+    let step = ((journal_content_bottom(ctx) - 278.0) / ARCHIVE_PAGE_SIZE as f32).min(68.0);
+    let rect = Rect::new(28.0, 278.0 + row as f32 * step, 364.0, step - 4.0);
     draw_rectangle(
         rect.x,
         rect.y,
@@ -144,7 +155,7 @@ fn draw_row(
             money(record.recovered_value),
             risk_label(record.risk_outcome)
         ),
-        Rect::new(rect.x + 14.0, rect.y + 34.0, rect.w - 24.0, 23.0),
+        Rect::new(rect.x + 14.0, rect.y + rect.h - 23.0, rect.w - 24.0, 23.0),
         17.0,
         visual_theme::text(),
     );
@@ -172,11 +183,12 @@ fn draw_record(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>, index: usize) {
             visual_theme::warning()
         },
     );
+    let step = (ctx.ui.logical_width - 444.0) * 0.5;
     for (page, label) in copy.voyage_pages.iter().enumerate() {
         control(
             ctx,
             actions,
-            Rect::new(416.0 + page as f32 * 418.0, 348.0, 402.0, 44.0),
+            Rect::new(416.0 + page as f32 * step, 348.0, step - 16.0, 44.0),
             label,
             ctx.voyage_archive.page == page,
             ArchiveAction::Page(page),
@@ -215,7 +227,12 @@ fn draw_recovery(ctx: &UiContext<'_>, record: &VoyageRecord) {
         record.danger_score.to_string(),
     ];
     metric_grid(
-        Rect::new(416.0, 404.0, 836.0, 264.0),
+        Rect::new(
+            416.0,
+            404.0,
+            ctx.ui.logical_width - 444.0,
+            (ctx.ui.logical_height - 456.0).min(320.0),
+        ),
         &copy.recovery,
         &values,
         4,
@@ -235,7 +252,12 @@ fn draw_preparation(ctx: &UiContext<'_>, record: &VoyageRecord) {
         money(record.insurance_payout),
     ];
     metric_grid(
-        Rect::new(416.0, 404.0, 836.0, 174.0),
+        Rect::new(
+            416.0,
+            404.0,
+            ctx.ui.logical_width - 444.0,
+            (ctx.ui.logical_height - 500.0).min(174.0),
+        ),
         &copy.preparation,
         &values,
         4,
@@ -256,7 +278,12 @@ fn draw_preparation(ctx: &UiContext<'_>, record: &VoyageRecord) {
         .collect();
     text(
         &copy.sections,
-        Rect::new(430.0, 590.0, 808.0, 27.0),
+        Rect::new(
+            430.0,
+            ctx.ui.logical_height.min(720.0) - 130.0,
+            ctx.ui.logical_width - 472.0,
+            27.0,
+        ),
         18.0,
         visual_theme::text(),
     );
@@ -267,8 +294,17 @@ fn draw_preparation(ctx: &UiContext<'_>, record: &VoyageRecord) {
         } else {
             &section_names
         },
-        Rect::new(430.0, 620.0, 808.0, 50.0),
+        Rect::new(
+            430.0,
+            ctx.ui.logical_height.min(720.0) - 100.0,
+            ctx.ui.logical_width - 472.0,
+            50.0,
+        ),
         22.0,
         visual_theme::cyan(),
     );
+}
+
+fn journal_content_bottom(ctx: &UiContext<'_>) -> f32 {
+    ctx.ui.logical_height - 96.0
 }

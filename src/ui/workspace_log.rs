@@ -27,10 +27,16 @@ pub fn draw_workspace_log(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
     draw_rectangle(
         0.0,
         84.0,
-        LOGICAL_WIDTH,
-        LOGICAL_HEIGHT - 84.0,
+        ctx.ui.logical_width,
+        ctx.ui.logical_height - 84.0,
         visual_theme::with_alpha(visual_theme::space(), 0.72),
     );
+    with_ui_offset(ctx, ctx.center_offset(), |local| {
+        draw_workspace_log_sheet(local, actions)
+    });
+}
+
+fn draw_workspace_log_sheet(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
     panel(LOG_FRAME, visual_theme::panel_soft());
     draw_rectangle(
         LOG_FRAME.x,

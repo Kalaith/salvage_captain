@@ -13,7 +13,12 @@ pub fn draw_results(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
     }
     let copy = &ctx.data.debrief_ui;
     panel(
-        Rect::new(0.0, 84.0, 1280.0, 636.0),
+        Rect::new(
+            0.0,
+            84.0,
+            ctx.ui.logical_width,
+            ctx.ui.logical_height - 84.0,
+        ),
         visual_theme::panel_soft(),
     );
     text(
@@ -24,7 +29,7 @@ pub fn draw_results(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
     );
     if button(
         ctx,
-        Rect::new(1028.0, 96.0, 220.0, 44.0),
+        Rect::new(ctx.ui.logical_width - 252.0, 96.0, 220.0, 44.0),
         &copy.journal,
         true,
         ButtonTone::Secondary,
@@ -32,12 +37,26 @@ pub fn draw_results(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
         actions.push(UiAction::ToggleVoyageArchive);
     }
     draw_outcome_summary(ctx);
-    manifest::draw_result_manifest(ctx, actions);
+    let offset = ((ctx.ui.logical_height - REFERENCE_HEIGHT) / 2.0).clamp(-66.0, 80.0);
+    with_ui_offset(ctx, vec2(0.0, offset), |local| {
+        manifest::draw_result_manifest(local, actions);
+    });
 }
 
 fn draw_outcome_summary(ctx: &UiContext<'_>) {
-    panel(Rect::new(32.0, 156.0, 1216.0, 116.0), visual_theme::panel());
-    draw_line(832.0, 174.0, 832.0, 254.0, 1.0, visual_theme::structure());
+    let right_column = ctx.ui.logical_width - 448.0;
+    panel(
+        Rect::new(32.0, 148.0, ctx.ui.logical_width - 64.0, 112.0),
+        visual_theme::panel(),
+    );
+    draw_line(
+        right_column,
+        158.0,
+        right_column,
+        254.0,
+        1.0,
+        visual_theme::structure(),
+    );
     draw_contract(ctx);
     draw_return_summary(ctx);
 }
@@ -88,11 +107,16 @@ fn draw_contract(ctx: &UiContext<'_>) {
             ),
         }
     };
-    draw_rectangle(32.0, 156.0, 4.0, 116.0, color);
-    text(heading, Rect::new(52.0, 170.0, 758.0, 32.0), 27.0, color);
+    draw_rectangle(32.0, 148.0, 4.0, 112.0, color);
+    text(
+        heading,
+        Rect::new(52.0, 154.0, ctx.ui.logical_width - 520.0, 32.0),
+        27.0,
+        color,
+    );
     text(
         &explanation,
-        Rect::new(52.0, 210.0, 758.0, 32.0),
+        Rect::new(52.0, 190.0, ctx.ui.logical_width - 520.0, 32.0),
         20.0,
         visual_theme::text(),
     );
@@ -111,7 +135,7 @@ fn draw_return_summary(ctx: &UiContext<'_>) {
     });
     text(
         label,
-        Rect::new(868.0, 170.0, 360.0, 32.0),
+        Rect::new(ctx.ui.logical_width - 412.0, 154.0, 360.0, 32.0),
         24.0,
         if ordinary {
             visual_theme::safe()
@@ -125,14 +149,14 @@ fn draw_return_summary(ctx: &UiContext<'_>) {
             .recovered
             .replace("{count}", &haul.count.to_string())
             .replace("{value}", &haul.value.to_string()),
-        Rect::new(868.0, 210.0, 360.0, 30.0),
+        Rect::new(ctx.ui.logical_width - 412.0, 184.0, 360.0, 30.0),
         19.0,
         visual_theme::text(),
     );
     if let Some(risk) = risk.filter(|_| !ordinary) {
         text(
             &risk.explanation,
-            Rect::new(868.0, 244.0, 360.0, 40.0),
+            Rect::new(ctx.ui.logical_width - 412.0, 209.0, 360.0, 40.0),
             18.0,
             visual_theme::text_dim(),
         );

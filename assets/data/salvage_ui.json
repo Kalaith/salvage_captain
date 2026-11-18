@@ -1,6 +1,7 @@
 {
   "field_costs": "Scan {scan}P · Reset 1 fuel · Return {return} fuel",
   "latest_action": "LATEST ACTION",
+  "small_viewport_guide": "Enlarge the game to continue. Use full screen if space is limited.",
   "landscape_guide": "Rotate your device to landscape to continue.",
   "help": {
     "port": "Tap a dock tab for service, equipment or crew. Tap BROWSE WRECKS to plan a run.\n\nMarket demand changes after each voyage. The price on recovered cargo uses the market quote from that voyage.\n\nAt Port, open the menu and tap SAVE to record a checkpoint. LOAD restores that checkpoint.",

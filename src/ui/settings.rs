@@ -6,10 +6,16 @@ pub fn draw_settings(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
     draw_rectangle(
         0.0,
         0.0,
-        LOGICAL_WIDTH,
-        LOGICAL_HEIGHT,
+        ctx.ui.logical_width,
+        ctx.ui.logical_height,
         visual_theme::with_alpha(visual_theme::space(), 0.86),
     );
+    with_ui_offset(ctx, ctx.center_offset(), |local| {
+        draw_settings_sheet(local, actions)
+    });
+}
+
+fn draw_settings_sheet(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
     panel_title(Rect::new(300.0, 112.0, 680.0, 470.0), "SETTINGS");
     draw_text(
         "Preferences are saved separately from your salvage checkpoint.",

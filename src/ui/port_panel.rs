@@ -48,7 +48,10 @@ pub fn draw_port(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
     draw_mount_interactions(&mount_ctx, layout.ship, actions);
     draw_emitter_interaction(&mount_ctx, layout.ship, actions);
     if ctx.port_tab != PortTab::Hangar {
-        shipyard::draw_shipyard(ctx, layout.shipyard, actions);
+        let lift = (ctx.ui.logical_height - REFERENCE_HEIGHT).clamp(-24.0, 0.0);
+        with_ui_offset(ctx, vec2(0.0, lift), |local| {
+            shipyard::draw_shipyard(local, layout.shipyard, actions);
+        });
     }
     cargo_hold::draw_cargo_hold(ctx, layout.cargo_row, actions);
     chrome::draw_dock(ctx, actions);
@@ -78,25 +81,21 @@ pub(super) fn market_ticker(ctx: &UiContext<'_>) -> String {
 }
 
 fn port_layout(ctx: &UiContext<'_>) -> PortLayout {
-    let compact_drawer = ctx.port_tab != PortTab::Hangar && ctx.ui.scale < 1.0;
-    let (ship, shipyard) = if compact_drawer {
-        (
-            Rect::new(30.0, 304.0, 636.0, 286.0),
-            Rect::new(610.0, 80.0, 670.0, 516.0),
-        )
-    } else {
-        (
-            Rect::new(46.0, 252.0, 916.0, 410.0),
-            Rect::new(820.0, 80.0, 460.0, 516.0),
-        )
-    };
+    let size = ctx.size();
+    let drawer_width = if ctx.compact() { 598.0 } else { 460.0 };
+    let shipyard = Rect::new(size.x - drawer_width, 80.0, drawer_width, 516.0);
+    let open = ctx.port_tab != PortTab::Hangar;
+    let area_width = if open { shipyard.x + 28.0 } else { size.x };
+    let width = (area_width * 0.86).min((size.y - 220.0) * 2.3);
+    let height = width * 410.0 / 916.0;
+    let ship = Rect::new(
+        (area_width - width) * 0.5,
+        size.y * 0.64 - height * 0.5,
+        width,
+        height,
+    );
     PortLayout {
-        world: Rect::new(
-            0.0,
-            HEADER_HEIGHT,
-            LOGICAL_WIDTH,
-            LOGICAL_HEIGHT - HEADER_HEIGHT,
-        ),
+        world: Rect::new(0.0, HEADER_HEIGHT, size.x, size.y - HEADER_HEIGHT),
         ship,
         cargo_row: chrome::dock_rect(ctx, cargo_rect()),
         shipyard,

@@ -18,7 +18,8 @@ pub(super) fn draw_shipyard(ctx: &UiContext<'_>, console: Rect, actions: &mut Ve
         26.0,
         visual_theme::text(),
     );
-    if button(ctx, close_rect(), &copy.close, true, ButtonTone::Secondary) {
+    let close = Rect::new(console.right() - 130.0, console.y, 112.0, 44.0);
+    if button(ctx, close, &copy.close, true, ButtonTone::Secondary) {
         actions.push(UiAction::SelectPortTab(PortTab::Hangar));
     }
     let mut frame = content_rect();

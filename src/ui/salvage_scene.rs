@@ -31,7 +31,7 @@ fn section_shift_ease(progress: f32) -> f32 {
 }
 
 pub fn draw_salvage_workspace(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
-    let layout = scene_layout::salvage_layout();
+    let layout = scene_layout::salvage_layout_for(ctx.size());
     let Some(expedition) = &ctx.session.expedition else {
         draw_text(
             "NO ACTIVE SALVAGE RUN",
@@ -78,7 +78,7 @@ fn draw_workspace_heading(
             .join(" / ");
         visual_theme::body(
             &hazards,
-            Rect::new(744.0, 154.0, 500.0, 28.0),
+            Rect::new(ctx.ui.logical_width - 536.0, 154.0, 500.0, 28.0),
             18.0,
             visual_theme::warning(),
         );
@@ -158,7 +158,7 @@ fn draw_workspace_controls(
     draw_target_selection(ctx, layout, actions);
     command_panel::draw_command_panel(ctx, layout, actions);
     extraction_panel::draw_target_panel(ctx, layout, actions);
-    command_panel::draw_notice(ctx);
+    command_panel::draw_notice(ctx, layout);
 }
 
 fn draw_section_shift(ctx: &UiContext<'_>, layout: SalvageLayout) {

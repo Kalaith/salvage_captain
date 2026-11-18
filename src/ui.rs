@@ -42,8 +42,8 @@ use macroquad_toolkit::ui::{
     button_rect_enabled_styled_ex_at, touch_area_for_scale, ButtonTone, ButtonTrigger, TextStyle,
     VirtualUi,
 };
-pub const LOGICAL_WIDTH: f32 = 1280.0;
-pub const LOGICAL_HEIGHT: f32 = 720.0;
+const REFERENCE_WIDTH: f32 = 1280.0;
+const REFERENCE_HEIGHT: f32 = 720.0;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum UiAction {
@@ -186,12 +186,48 @@ pub struct UiContext<'a> {
     pub voyage_archive: crate::ui::voyage_archive::ArchiveState,
 }
 
-pub(crate) fn draw_landscape_guide(data: &GameData) {
-    macroquad_toolkit::ui::set_ui_text_scale(1.0);
+pub(crate) fn fits_play_area(ui: &VirtualUi) -> bool {
+    // A 960 × 540 window at the preset floor is roughly 1129 × 635 logical.
+    ui.logical_width >= 1129.0 && ui.logical_height >= 635.0
+}
+
+impl UiContext<'_> {
+    pub(crate) fn size(&self) -> Vec2 {
+        vec2(self.ui.logical_width, self.ui.logical_height)
+    }
+
+    fn compact(&self) -> bool {
+        self.ui.logical_width < REFERENCE_WIDTH || self.ui.logical_height < REFERENCE_HEIGHT
+    }
+
+    fn center_offset(&self) -> Vec2 {
+        (self.size() - vec2(REFERENCE_WIDTH, REFERENCE_HEIGHT)) * 0.5
+    }
+}
+
+/// Move an existing group without scaling its text, controls, or touch targets.
+fn with_ui_offset(ctx: &UiContext<'_>, offset: Vec2, draw: impl FnOnce(&UiContext<'_>)) {
+    let mut local = *ctx;
+    local.pointer.position -= offset;
+    // The fitted camera stays active. Only this group's drawing origin moves.
+    unsafe {
+        get_internal_gl()
+            .quad_gl
+            .push_model_matrix(Mat4::from_translation(offset.extend(0.0)))
+    };
+    draw(&local);
+    unsafe { get_internal_gl().quad_gl.pop_model_matrix() };
+}
+
+pub(crate) fn draw_viewport_guide(data: &GameData) {
     let width = (screen_width() - 40.0).clamp(1.0, 580.0);
     let top = screen_height() * 0.5 - 64.0;
     macroquad_toolkit::ui::draw_text_centered_in_box_ex(
-        &data.salvage_ui.landscape_guide,
+        if screen_height() > screen_width() {
+            &data.salvage_ui.landscape_guide
+        } else {
+            &data.salvage_ui.small_viewport_guide
+        },
         (screen_width() - width) * 0.5,
         top,
         width,
@@ -216,7 +252,7 @@ pub fn draw_game_ui(ctx: UiContext<'_>) -> Vec<UiAction> {
     if matches!(screen, GameState::Travel | GameState::ReturnTravel) {
         clear_background(visual_theme::space());
     } else {
-        visual_theme::draw_space_field(elapsed);
+        visual_theme::draw_space_field(ctx.size(), elapsed);
     }
     if screen == GameState::MainMenu {
         main_menu::draw_main_menu(&ctx, &mut actions);
@@ -249,17 +285,20 @@ pub fn draw_game_ui(ctx: UiContext<'_>) -> Vec<UiAction> {
             notifications::draw_pause(&ctx, &mut actions);
         }
     }
-    if !matches!(
-        screen,
-        GameState::SiteSelection
-            | GameState::MainMenu
-            | GameState::Port
-            | GameState::SalvageWorkspace
-            | GameState::Travel
-            | GameState::ReturnTravel
-    ) && !(screen == GameState::Results
-        && (ctx.voyage_archive_open
-            || ctx.message == crate::game::prompts::state_prompt(GameState::Results)))
+    if ctx.state != GameState::Pause
+        && !ctx.help_open
+        && !matches!(
+            screen,
+            GameState::SiteSelection
+                | GameState::MainMenu
+                | GameState::Port
+                | GameState::SalvageWorkspace
+                | GameState::Travel
+                | GameState::ReturnTravel
+        )
+        && !(screen == GameState::Results
+            && (ctx.voyage_archive_open
+                || ctx.message == crate::game::prompts::state_prompt(GameState::Results)))
     {
         header::draw_footer(&ctx);
     }
@@ -455,7 +494,7 @@ pub(super) fn button(
         &style,
         TextStyle::new(20.0, style.text_color),
         ButtonTrigger::Release,
-        ctx.ui.mouse_position(),
+        ctx.pointer.position,
     );
     let touch_rect = touch_area_for_scale(rect, ctx.ui.scale);
     interactive && (activated || ctx.pointer.released_on(touch_rect))

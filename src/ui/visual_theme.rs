@@ -66,11 +66,11 @@ pub fn with_alpha(color: Color, alpha: f32) -> Color {
     Color::new(color.r, color.g, color.b, alpha.clamp(0.0, 1.0))
 }
 
-pub fn draw_space_field(elapsed: f32) {
+pub fn draw_space_field(size: Vec2, elapsed: f32) {
     clear_background(space());
-    for index in 0..54 {
-        let x = ((index * 83) % 1240) as f32 + 20.0;
-        let y = ((index * 47) % 500) as f32 + 104.0;
+    for index in 0..((size.x * size.y / 17_000.0) as i32) {
+        let x = (index * 83) as f32 % size.x;
+        let y = (index * 47) as f32 % size.y;
         let drift = (elapsed * (0.8 + index as f32 * 0.01) + index as f32).sin() * 3.0;
         let size = if index % 7 == 0 { 2.0 } else { 1.0 };
         draw_circle(
@@ -80,14 +80,6 @@ pub fn draw_space_field(elapsed: f32) {
             with_alpha(text_dim(), 0.18 + (index % 4) as f32 * 0.05),
         );
     }
-    draw_line(
-        24.0,
-        588.0,
-        1256.0,
-        588.0,
-        1.0,
-        with_alpha(cyan_dim(), 0.24),
-    );
 }
 
 pub fn draw_meter(rect: Rect, progress: f32, fill: Color, label: &str) {

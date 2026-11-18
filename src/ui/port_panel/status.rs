@@ -1,24 +1,34 @@
 //! Thin port status strip; materials live in Service and market copy in its hover hint.
 
 use super::*;
-use crate::ui::header::HOST_CONTROLS_INSET;
+use crate::ui::header::host_controls_inset;
 
-pub(super) const LOG_RECT: Rect = Rect::new(1112.0 - HOST_CONTROLS_INSET, 4.0, 88.0, 44.0);
-pub(super) const MENU_RECT: Rect = Rect::new(1208.0 - HOST_CONTROLS_INSET, 4.0, 48.0, 44.0);
+fn log_rect(ctx: &UiContext<'_>) -> Rect {
+    Rect::new(menu_rect(ctx).x - 96.0, 4.0, 88.0, 44.0)
+}
+
+pub(super) fn menu_rect(ctx: &UiContext<'_>) -> Rect {
+    Rect::new(
+        ctx.ui.logical_width - 72.0 - host_controls_inset(ctx),
+        4.0,
+        48.0,
+        44.0,
+    )
+}
 pub(super) const TITLE_RECT: Rect = Rect::new(24.0, 4.0, 204.0, 44.0);
 
 pub fn draw_header(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
     draw_rectangle(
         0.0,
         0.0,
-        LOGICAL_WIDTH,
+        ctx.ui.logical_width,
         HEADER_HEIGHT,
         visual_theme::panel(),
     );
     draw_line(
         0.0,
         HEADER_HEIGHT,
-        LOGICAL_WIDTH,
+        ctx.ui.logical_width,
         HEADER_HEIGHT,
         1.0,
         visual_theme::cyan_dim(),
@@ -34,7 +44,7 @@ pub fn draw_header(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
     for (x, width, label, color) in [
         (
             248.0,
-            344.0,
+            if ctx.compact() { 250.0 } else { 344.0 },
             format!(
                 "{} {}",
                 ctx.data.port_ui.credits,
@@ -43,7 +53,7 @@ pub fn draw_header(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
             visual_theme::amber(),
         ),
         (
-            608.0,
+            if ctx.compact() { 516.0 } else { 608.0 },
             132.0,
             format!(
                 "FUEL {}/{}",
@@ -53,7 +63,7 @@ pub fn draw_header(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
             visual_theme::cyan(),
         ),
         (
-            760.0,
+            if ctx.compact() { 648.0 } else { 760.0 },
             132.0,
             format!("HULL {}/{}", ctx.session.hull, hull_max),
             if ctx.session.hull < hull_max {
@@ -67,23 +77,25 @@ pub fn draw_header(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
     }
     let log_label =
         voyage_archive::archive_button_label(ctx.session.voyage_log.len(), ctx.voyage_archive_open);
-    if chrome::edge_button(ctx, LOG_RECT, ctx.voyage_archive_open, false) {
+    let log = log_rect(ctx);
+    let menu = menu_rect(ctx);
+    if chrome::edge_button(ctx, log, ctx.voyage_archive_open, false) {
         actions.push(UiAction::ToggleVoyageArchive);
     }
     visual_theme::body(
         &log_label,
-        Rect::new(LOG_RECT.x + 12.0, 17.0, 76.0, 23.0),
+        Rect::new(log.x + 12.0, 17.0, 76.0, 23.0),
         18.0,
         visual_theme::text(),
     );
-    if chrome::edge_button(ctx, MENU_RECT, false, false) {
+    if chrome::edge_button(ctx, menu, false, false) {
         actions.push(UiAction::TogglePause);
     }
     for y in [20.0, 26.0, 32.0] {
         draw_line(
-            MENU_RECT.x + 15.0,
+            menu.x + 15.0,
             y,
-            MENU_RECT.x + 33.0,
+            menu.x + 33.0,
             y,
             1.5,
             visual_theme::text(),

@@ -10,7 +10,8 @@ pub fn draw_inventory(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
 
 fn draw_hold(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
     let copy = &ctx.data.salvage_ui.inventory_copy;
-    let hold = Rect::new(24.0, 84.0, 450.0, 588.0);
+    let bottom = inventory_bottom(ctx);
+    let hold = Rect::new(24.0, 84.0, hold_width(ctx), bottom - 84.0);
     visual_theme::surface(hold);
     visual_theme::body(
         &copy.hold_title,
@@ -42,7 +43,19 @@ fn draw_hold(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
         20.0,
         visual_theme::cyan(),
     );
-    draw_ship_grid(ctx, Rect::new(52.0, 186.0, 394.0, 320.0), true, actions);
+    draw_ship_grid(
+        ctx,
+        Rect::new(52.0, 186.0, hold.w - 56.0, bottom - 352.0),
+        true,
+        actions,
+    );
+    with_ui_offset(ctx, vec2(0.0, bottom - 672.0), |lower| {
+        draw_hold_commands(lower, actions);
+    });
+}
+
+fn draw_hold_commands(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
+    let copy = &ctx.data.salvage_ui.inventory_copy;
     if ctx.dragged_item.is_some() {
         visual_theme::body(
             &copy.placing_hint,
@@ -52,7 +65,7 @@ fn draw_hold(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
         );
         if button(
             ctx,
-            Rect::new(44.0, 610.0, 410.0, 59.0),
+            Rect::new(44.0, 610.0, hold_width(ctx) - 40.0, 59.0),
             &copy.cancel_move,
             true,
             ButtonTone::Secondary,
@@ -102,13 +115,21 @@ fn draw_return_controls(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
         );
     } else if button(
         ctx,
-        Rect::new(44.0, 610.0, 410.0, 59.0),
+        Rect::new(44.0, 610.0, hold_width(ctx) - 40.0, 59.0),
         &policy_label,
         true,
         ButtonTone::Secondary,
     ) {
         actions.push(UiAction::CycleReturnPolicy);
     }
+}
+
+fn hold_width(ctx: &UiContext<'_>) -> f32 {
+    (ctx.ui.logical_width * 0.36).clamp(450.0, 680.0)
+}
+
+fn inventory_bottom(ctx: &UiContext<'_>) -> f32 {
+    ctx.ui.logical_height - 48.0
 }
 
 pub(super) fn draw_grid_label(
