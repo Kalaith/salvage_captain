@@ -25,7 +25,7 @@ pub(super) fn draw(ctx: &UiContext<'_>, frame: Rect, actions: &mut Vec<UiAction>
         .port_stock_page
         .min(stock.len().div_ceil(4).saturating_sub(1));
     for (index, module) in stock.iter().skip(page * 4).take(4).enumerate() {
-        let card = stock_card_rect(index);
+        let card = stock_card_in(frame, index);
         panel(card, visual_theme::panel_soft());
         text_at(
             &module.display_name,
@@ -74,7 +74,7 @@ pub(super) fn draw(ctx: &UiContext<'_>, frame: Rect, actions: &mut Vec<UiAction>
     }
     text_at(
         &format!("{} / {}", page + 1, stock.len().div_ceil(4)),
-        Rect::new(frame.x + 177.0, 537.0, 80.0, 26.0),
+        Rect::new(frame.center().x - 35.0, 537.0, 80.0, 26.0),
         visual_theme::text_dim(),
     );
 }
@@ -137,7 +137,10 @@ fn draw_selected(ctx: &UiContext<'_>, card: Rect, actions: &mut Vec<UiAction>) {
     } else if !fits {
         copy.no_fit.clone()
     } else if !affordable {
-        copy.low_funds.clone()
+        copy.need_credits.replace(
+            "{credits}",
+            &(cost - ctx.session.economy.credits).to_string(),
+        )
     } else {
         copy.preview.clone()
     };

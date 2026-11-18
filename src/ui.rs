@@ -154,8 +154,6 @@ pub struct UiContext<'a> {
     pub pointer: Pointer,
     pub pointer_started: bool,
     pub ui: &'a VirtualUi,
-    pub viewport_width: f32,
-    pub viewport_height: f32,
     pub travel_elapsed: f32,
     pub return_elapsed: f32,
     pub workspace_elapsed: f32,
@@ -186,6 +184,20 @@ pub struct UiContext<'a> {
     pub port_loadouts_open: bool,
     pub voyage_archive_open: bool,
     pub voyage_archive: crate::ui::voyage_archive::ArchiveState,
+}
+
+pub(crate) fn draw_landscape_guide(data: &GameData) {
+    macroquad_toolkit::ui::set_ui_text_scale(1.0);
+    let width = (screen_width() - 40.0).clamp(1.0, 580.0);
+    let top = screen_height() * 0.5 - 64.0;
+    macroquad_toolkit::ui::draw_text_centered_in_box_ex(
+        &data.salvage_ui.landscape_guide,
+        (screen_width() - width) * 0.5,
+        top,
+        width,
+        128.0,
+        TextStyle::new(24.0, visual_theme::text()).with_line_gap(8.0),
+    );
 }
 
 pub fn draw_game_ui(ctx: UiContext<'_>) -> Vec<UiAction> {

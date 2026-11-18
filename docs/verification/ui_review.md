@@ -47,6 +47,12 @@ keeps its touch areas distinct. Checked standard and low-funds compact
 captures and the 1280×720 full-cell state. Formatting, strict Clippy, the
 source gate and five existing Port checks passed.
 
+The compact Equipment and Crew drawers use the same wider composition.
+Reviewed the Heavy Tractor blueprint, full description and price, tired crew,
+and the normal-size last equipment page. Chrome verified the landscape guide
+on a 390×844 canvas and restored the same Port screen and touch controls after
+resizing to 960×540. The current WASM build, strict Clippy and Port checks passed.
+
 ## Salvage framing and commands — 2026-11-18
 
 The wreck and workboat share a clear beam path. The field notice sits below

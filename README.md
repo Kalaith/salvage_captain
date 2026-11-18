@@ -37,9 +37,10 @@ three comparison cards above one departure/preparation area; transit gives
 the ship and destination most of the canvas. Salvage uses a fixed side-on
 cutaway, section tabs and a bottom command/target area. Placement centers the
 hold grid in a modal sheet; inventory pairs the grid with a paged manifest.
-Debrief puts one settlement summary above paged cargo choices. At the 960×540
-candidate, these currently scale as a whole: compact reflow is still required,
-so none of these phase layouts is accepted as minimum-size touch support.
+Debrief puts one settlement summary above paged cargo choices. At 960×540,
+the shipyard widens its drawers, Preparation puts the route and crew controls
+side by side, and the debrief gives each disposition more room for its price
+and yield. Salvage and inventory keep the return controls beside their costs.
 Section changes use a visual sweep over fixed geometry, not a moving camera.
 
 The utility route is separate from phase advancement: menu, pause, settings,
@@ -48,14 +49,11 @@ treatment with `DEPART`, `SCAN`, `EXTRACT`, placement, arrival, or disposition.
 Overlays suppress gameplay input until their visible `CLOSE`, `BACK`, or
 `RESUME` control is used.
 
-The normal design canvas is 1280×720 logical pixels. The first minimum landscape
-validation candidate is 960×540 actual canvas pixels; this is a validation target,
-not a promise that the current build already supports it. The project target is
-44 CSS-pixel touch areas and 16 CSS-pixel essential body text at supported sizes.
-Portrait canvases such as 390×844 are a probe until compact layout work is
-complete; the game must show explicit landscape guidance rather than silently
-shrinking or clipping the landscape composition. Embedded browser canvases use
-the same logical-to-actual viewport conversion as fullscreen WebGL.
+The normal design canvas is 1280×720 logical pixels. Compact layouts are
+verified at a 960×540 landscape canvas. The project target is 44 CSS-pixel
+touch areas and 16 CSS-pixel essential body text. In portrait the game pauses
+and asks the player to rotate the display. Embedded and fullscreen WebGL use
+the same toolkit viewport and pointer conversion.
 
 Select a target and tap LOAD CARGO, LOCK CLAMP, or ENGAGE TOW. In CHOOSE HOLD
 SPACE, tap a grid cell for its top-left corner; ROTATE changes orientation.

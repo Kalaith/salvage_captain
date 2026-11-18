@@ -170,14 +170,14 @@ fn draw_resources(ctx: &UiContext<'_>) {
     let resources = [
         (
             364.0,
-            166.0,
+            258.0,
             ctx.data.port_ui.credits.as_str(),
             grouped_credits(ctx.session.economy.credits),
             visual_theme::amber(),
         ),
         (
-            554.0,
-            130.0,
+            642.0,
+            96.0,
             ctx.data.port_ui.fuel.as_str(),
             format!(
                 "{}/{}",
@@ -187,8 +187,8 @@ fn draw_resources(ctx: &UiContext<'_>) {
             visual_theme::cyan(),
         ),
         (
-            708.0,
-            130.0,
+            754.0,
+            94.0,
             ctx.data.selection_ui.hull.as_str(),
             format!(
                 "{}/{}",
@@ -202,8 +202,8 @@ fn draw_resources(ctx: &UiContext<'_>) {
             },
         ),
         (
-            862.0,
-            120.0,
+            864.0,
+            90.0,
             ctx.data.selection_ui.cargo.as_str(),
             format!(
                 "{}/{}",
@@ -213,8 +213,8 @@ fn draw_resources(ctx: &UiContext<'_>) {
             visual_theme::text(),
         ),
         (
-            1006.0,
-            168.0,
+            970.0,
+            108.0,
             ctx.data.selection_ui.clamps.as_str(),
             format!(
                 "{}/{}",

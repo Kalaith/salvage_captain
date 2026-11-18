@@ -78,8 +78,8 @@ pub(super) fn market_ticker(ctx: &UiContext<'_>) -> String {
 }
 
 fn port_layout(ctx: &UiContext<'_>) -> PortLayout {
-    let service_compact = ctx.port_tab == PortTab::Service && ctx.ui.scale < 1.0;
-    let (ship, shipyard) = if service_compact {
+    let compact_drawer = ctx.port_tab != PortTab::Hangar && ctx.ui.scale < 1.0;
+    let (ship, shipyard) = if compact_drawer {
         (
             Rect::new(30.0, 304.0, 636.0, 286.0),
             Rect::new(610.0, 80.0, 670.0, 516.0),
@@ -139,10 +139,15 @@ pub fn content_rect() -> Rect {
     Rect::new(838.0, 128.0, 424.0, 460.0)
 }
 pub fn stock_card_rect(index: usize) -> Rect {
+    stock_card_in(content_rect(), index)
+}
+
+fn stock_card_in(frame: Rect, index: usize) -> Rect {
+    let width = (frame.w - 8.0) * 0.5;
     Rect::new(
-        838.0 + (index % 2) as f32 * 216.0,
+        frame.x + (index % 2) as f32 * (width + 8.0),
         372.0 + (index / 2) as f32 * 74.0,
-        208.0,
+        width,
         66.0,
     )
 }

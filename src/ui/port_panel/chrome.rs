@@ -42,7 +42,8 @@ pub(super) fn edge_button(ctx: &UiContext<'_>, hit: Rect, selected: bool, primar
         ButtonTrigger::Release,
         ctx.pointer.position,
     );
-    ctx.interaction_enabled && (activated || ctx.pointer.released_on(hit))
+    let touch_rect = touch_area_for_scale(hit, ctx.ui.scale);
+    ctx.interaction_enabled && (activated || ctx.pointer.released_on(touch_rect))
 }
 
 pub(super) fn draw_dock(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {

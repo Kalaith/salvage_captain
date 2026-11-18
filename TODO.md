@@ -9,7 +9,7 @@ local builds and agent-driven input; investigation items are not confirmed bugs.
   Diagnose the previously observed fullscreen rendering mismatch without assuming the current
   inventory code is responsible.
 
-- [ ] **P1 — Finish phase-aware compact reflow.** `src/ui.rs` still defines a 1280x720 logical
+- [x] **P1 — Finish phase-aware compact reflow.** `src/ui.rs` still defines a 1280x720 logical
   frame. Reflow port, preparation, salvage, services, and breakdown content at 960x540; keep full
   descriptions, prices, shortages, return, and cancellation readable before scaling.
 
