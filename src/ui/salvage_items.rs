@@ -59,7 +59,7 @@ fn draw_hold(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
         ) {
             actions.push(UiAction::CancelDrag);
         }
-    } else if ctx.session.inventory_cargo().next().is_some() {
+    } else if !ctx.session.lessons.moved_cargo && ctx.session.inventory_cargo().next().is_some() {
         visual_theme::body(
             &copy.move_hint,
             Rect::new(44.0, 508.0, 410.0, 53.0),

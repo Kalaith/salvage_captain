@@ -147,6 +147,15 @@ fn draw_placement_footer(
     }
     if button(
         ctx,
+        Rect::new(504.0, 639.0, 220.0, 59.0),
+        &copy.help.open,
+        true,
+        ButtonTone::Secondary,
+    ) {
+        actions.push(UiAction::ToggleHelp);
+    }
+    if button(
+        ctx,
         Rect::new(780.0, 639.0, 278.0, 59.0),
         &copy.cancel_placement,
         true,

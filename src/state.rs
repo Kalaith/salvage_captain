@@ -152,6 +152,8 @@ pub struct DecisionRecord {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct GameSession {
     #[serde(default)]
+    pub lessons: LessonProgress,
+    #[serde(default)]
     pub wrecks: Vec<wrecks::WreckInstance>,
     #[serde(default)]
     pub discovery_serial: u64,
@@ -197,6 +199,14 @@ pub struct GameSession {
     pub seed: u64,
 }
 
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct LessonProgress {
+    pub scanned: bool,
+    pub selected_target: bool,
+    pub opened_preparation: bool,
+    pub moved_cargo: bool,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SaveData {
     pub version: String,
@@ -234,6 +244,7 @@ impl GameSession {
             .map(|module| module.module_id.clone())
             .collect();
         let mut session = Self {
+            lessons: LessonProgress::default(),
             wrecks: Vec::new(),
             discovery_serial: 0,
             discovery_seed: default_discovery_seed(),

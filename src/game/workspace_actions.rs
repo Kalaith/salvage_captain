@@ -3,7 +3,6 @@
 use super::Game;
 use crate::state::workspace::TransferMode;
 use crate::state::GameState;
-use crate::ui;
 use crate::ui::UiAction;
 
 impl Game {
@@ -41,10 +40,11 @@ impl Game {
     fn apply_scan_action(&mut self) {
         match self.session.scan_workspace(&self.data) {
             Ok(message) => {
+                self.session.lessons.scanned = true;
                 self.workspace_scan_elapsed = 0.001;
                 self.workspace_selected_target = None;
                 self.workspace_risk = None;
-                self.note(format!("{message} Tap a bracketed target to inspect it."));
+                self.note(message);
             }
             Err(error) => self.workspace_error(error),
         }
@@ -118,10 +118,7 @@ impl Game {
         self.workspace_selected_target = None;
         self.workspace_scan_elapsed = 0.0;
         self.workspace_risk = None;
-        self.note(ui::salvage_scene::section_switch_prompt(
-            &message,
-            moving_camera,
-        ));
+        self.note(message);
     }
 
     fn apply_target_action(&mut self, target_id: String) {
@@ -131,7 +128,12 @@ impl Game {
             return;
         }
         self.workspace_selected_target = Some(target_id.clone());
+        let first_selection = !self.session.lessons.selected_target;
+        self.session.lessons.selected_target = true;
         self.refresh_selected_target_risk();
+        if !first_selection {
+            return;
+        }
         let command = self.target_command_label(&target_id);
         let command = if self.target_can_power_cycle(&target_id) {
             "POWER CYCLE"

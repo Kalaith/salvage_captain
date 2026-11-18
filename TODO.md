@@ -22,7 +22,7 @@ local builds and agent-driven input; investigation items are not confirmed bugs.
   cargo, move cancellation, and return risk/fuel in `src/ui/ship_grid.rs` and the cargo action
   handlers; fix reproduced lost-selection or charging errors.
 
-- [ ] **P2 — Retire completed lessons and retain contextual Help.** Persist
+- [x] **P2 — Retire completed lessons and retain contextual Help.** Persist
   scan/selection/preparation/inventory teaching progress, and keep placement commitment/cancellation
   plus market/checkpoint explanations reachable by tap. Put new copy in the existing JSON catalogue.
 

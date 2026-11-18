@@ -27,7 +27,7 @@ impl Game {
         match action {
             UiAction::CancelWorkspacePlacement => {
                 self.workspace_placement_rotation = None;
-                self.note(self.data.salvage_ui.select_hint.clone());
+                self.note(self.data.salvage_ui.placement_cancelled.clone());
             }
             UiAction::RotateWorkspacePlacement => {
                 if self

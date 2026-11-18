@@ -55,8 +55,12 @@ fn draw_collapsed_summary(
         19.0,
         visual_theme::text_dim(),
     );
+    let is_tired = ctx.session.crew_fatigue() > 0;
+    if ctx.session.lessons.opened_preparation && !is_tired {
+        return;
+    }
     text(
-        if ctx.session.crew_fatigue() > 0 {
+        if is_tired {
             &copy.tired
         } else {
             &copy.preparation_hint
@@ -66,7 +70,7 @@ fn draw_collapsed_summary(
         440.0,
         64.0,
         18.0,
-        if ctx.session.crew_fatigue() > 0 {
+        if is_tired {
             visual_theme::warning()
         } else {
             visual_theme::text_dim()

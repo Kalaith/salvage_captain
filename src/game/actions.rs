@@ -97,6 +97,9 @@ impl Game {
             UiAction::WreckSelection(choice) => {
                 if self.state == GameState::SiteSelection {
                     self.wreck_selection.apply(choice, &self.data);
+                    if self.wreck_selection.preparation_open {
+                        self.session.lessons.opened_preparation = true;
+                    }
                     self.wreck_selection
                         .normalize_board(&self.session, &self.data);
                 }
@@ -123,7 +126,6 @@ impl Game {
             UiAction::ContinueTravel => {
                 if self.state == GameState::Travel {
                     self.transition(StateTransition::ToSalvageWorkspace);
-                    self.note("Arrival confirmed. Let the scene breathe, then tap SCAN.");
                 }
             }
             UiAction::ContinueReturn => {

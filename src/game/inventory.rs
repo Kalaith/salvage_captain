@@ -154,7 +154,10 @@ impl Game {
                         .place_move(&mut self.session, *position, &self.data)
                 {
                     match result {
-                        Ok(message) => self.note(message),
+                        Ok(message) => {
+                            self.session.lessons.moved_cargo = true;
+                            self.note(message);
+                        }
                         Err(error) => self.note_error(error),
                     }
                 }
@@ -185,7 +188,6 @@ impl Game {
             },
             UiAction::ReturnToWorkspace if self.session.expedition.is_some() => {
                 self.transition(StateTransition::ToSalvageWorkspace);
-                self.note(self.data.salvage_ui.select_hint.clone());
             }
             _ => {}
         }

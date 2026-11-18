@@ -10,6 +10,9 @@ impl Game {
     pub(super) fn update_runtime(&mut self, dt: f32) {
         self.feedback
             .update(dt, self.state == GameState::Pause || self.help_open);
+        if self.help_open {
+            return;
+        }
         match self.state {
             GameState::Travel => {
                 self.travel_elapsed =
@@ -58,6 +61,7 @@ impl Game {
         );
         if !was_ready
             && is_ready
+            && !self.session.lessons.scanned
             && self
                 .session
                 .expedition

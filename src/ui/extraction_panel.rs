@@ -31,20 +31,24 @@ fn draw_empty_target_panel(ctx: &UiContext<'_>, frame: Rect) {
     );
     visual_theme::body(
         if ctx.workspace_scanned {
-            "TARGETS REVEALED // TAP A CYAN BRACKET TO INSPECT"
+            &copy.select_target
         } else {
-            "NO TARGET SELECTED // TAP SCAN TO REVEAL THIS FRAME"
+            &copy.unscanned
         },
         Rect::new(frame.x + 18.0, frame.y + 16.0, frame.w - 36.0, 30.0),
         18.0,
         visual_theme::text(),
     );
+    let hint = if ctx.workspace_scanned && !ctx.session.lessons.selected_target {
+        Some(&copy.select_hint)
+    } else if !ctx.workspace_scanned && !ctx.session.lessons.scanned {
+        Some(&copy.scan_hint)
+    } else {
+        None
+    };
+    let Some(hint) = hint else { return };
     visual_theme::body(
-        if ctx.workspace_scanned {
-            &copy.select_hint
-        } else {
-            &copy.scan_hint
-        },
+        hint,
         Rect::new(frame.x + 18.0, frame.y + 50.0, frame.w - 36.0, 52.0),
         17.0,
         visual_theme::text_dim(),

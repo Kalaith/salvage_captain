@@ -67,6 +67,15 @@ pending and rotated placement, full berths and clamps, and rejection without
 charging power. The move preview now uses the same capacity and grid checks as
 the action. A failed move preserves the original layout and selected rotation.
 
+## Lesson progress and contextual Help — 2026-11-18
+
+An insured merchant haul in Chrome opened Help directly from hold placement,
+closed it, cancelled a blocked placement, and later completed a cargo move.
+The saved checkpoint contained all four completed lessons. Loading restored
+those flags with the voyage, wreck board and disposition. Port Help explains
+market quotes and checkpoint recovery. Formatting, strict Clippy, the source
+gate, the existing save round-trip and the WASM release build passed.
+
 ## Preparation and phase navigation
 
 Port navigation now sits at the left of the standard header, separate from the

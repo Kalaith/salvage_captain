@@ -1,15 +1,19 @@
 {
   "field_costs": "Scan {scan}P · Reset 1 fuel · Return {return} fuel",
   "help": {
-    "port": "Tap a dock tab to inspect the ship, then tap its labelled service action. Tap BROWSE WRECKS to plan a run.",
+    "port": "Tap a dock tab for service, equipment or crew. Tap BROWSE WRECKS to plan a run.\n\nMarket demand changes after each voyage. The price on recovered cargo uses the market quote from that voyage.\n\nAt Port, open the menu and tap SAVE to record a checkpoint. LOAD restores that checkpoint.",
     "selection": "Tap a wreck card to select it. Tap PREPARATION for optional route, crew, intel, and coverage changes, then tap DEPART.",
     "travel": "Tap ARRIVE or CONTINUE to enter the wreck. On the homebound leg, tap DOCK NOW to resolve returned cargo.",
     "salvage": "Tap SCAN, tap a revealed bracket, choose its transfer command, then tap a hold cell. Tap RETURN WITH HAUL when finished.",
+    "placement": "Tap a free hold cell to commit the destination and spend the pull's power. The cargo is secured when the pull succeeds. ROTATE changes the footprint. BACK TO TARGET closes placement without spending pull power.",
+    "open": "HELP",
+    "close": "CLOSE HELP",
     "inventory": "Tap a cargo row to select it, then MOVE, ROTATE, or DROP. During a move, tap a grid cell to place it or CANCEL MOVE to keep its original position. Place pending cargo or tap LEAVE UNPLACED before returning.",
     "results": "Tap SELL, INSTALL, or BREAK DOWN on each returned item. VOYAGE DETAILS opens the filed recovery record."
   },
   "select_target": "Choose a salvage target",
   "scan_hint": "Tap SCAN, then tap an object inside the wreck.",
+  "unscanned": "Unscanned section",
   "select_hint": "Tap a bracketed object, choose its transfer command, then choose where it fits in the hold.",
   "details": "DETAILS",
   "close": "CLOSE",
@@ -43,6 +47,7 @@
   "placement_invalid": "No fit · choose another cell",
   "rotate_placement": "ROTATE",
   "cancel_placement": "BACK TO TARGET",
+  "placement_cancelled": "Placement cancelled. No pull power spent.",
   "hold_full": "No internal cargo berth is free. Review the hold before pulling another item.",
   "clamps_full": "No external clamp is free. Review the hold before pulling another item.",
   "transfer_busy": "Finish or cancel the active pull first.",

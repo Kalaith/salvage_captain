@@ -51,6 +51,9 @@ pub fn draw_help(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
         GameState::Port => &ctx.data.salvage_ui.help.port,
         GameState::SiteSelection => &ctx.data.salvage_ui.help.selection,
         GameState::Travel | GameState::ReturnTravel => &ctx.data.salvage_ui.help.travel,
+        GameState::SalvageWorkspace if ctx.workspace_placement_rotation.is_some() => {
+            &ctx.data.salvage_ui.help.placement
+        }
         GameState::SalvageWorkspace => &ctx.data.salvage_ui.help.salvage,
         GameState::CargoInventory => &ctx.data.salvage_ui.help.inventory,
         GameState::Results => &ctx.data.salvage_ui.help.results,
@@ -64,20 +67,14 @@ pub fn draw_help(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
     );
     visual_theme::body(
         copy,
-        Rect::new(frame.x + 42.0, frame.y + 122.0, frame.w - 84.0, 142.0),
-        24.0,
+        Rect::new(frame.x + 42.0, frame.y + 122.0, frame.w - 84.0, 300.0),
+        20.0,
         visual_theme::text(),
-    );
-    visual_theme::body(
-        "Help stays available from PAUSE > HELP. Close it to return to the exact phase you left.",
-        Rect::new(frame.x + 42.0, frame.y + 300.0, frame.w - 84.0, 62.0),
-        18.0,
-        visual_theme::text_dim(),
     );
     if button(
         ctx,
         Rect::new(frame.x + 42.0, frame.bottom() - 76.0, 300.0, 48.0),
-        "CLOSE HELP",
+        &ctx.data.salvage_ui.help.close,
         true,
         ButtonTone::Positive,
     ) {
@@ -107,7 +104,7 @@ fn draw_pause_controls(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
     if button(
         ctx,
         Rect::new(676.0, 262.0, 170.0, 52.0),
-        "HELP",
+        &ctx.data.salvage_ui.help.open,
         true,
         ButtonTone::Secondary,
     ) {
