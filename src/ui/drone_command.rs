@@ -3,7 +3,6 @@
 use super::scene_layout::SalvageLayout;
 use super::{button, ButtonTone, UiAction, UiContext};
 use crate::state::DroneDirective;
-use macroquad::prelude::*;
 
 pub(crate) fn draw_operator_control(
     ctx: &UiContext<'_>,
@@ -15,12 +14,7 @@ pub(crate) fn draw_operator_control(
         return;
     }
     let directive = ctx.session.workspace_drone_directive();
-    let rect = Rect::new(
-        layout.command.x + 178.0,
-        layout.command.y + 98.0,
-        180.0,
-        44.0,
-    );
+    let rect = layout.command_button(1, 1);
     let can_change = support > 0
         && ctx.workspace_camera_shift >= 1.0
         && ctx.workspace_scan_progress <= 0.0

@@ -72,7 +72,7 @@ fn draw_workspace_heading(
 ) {
     section_nav::draw_section_nav(ctx, site, actions);
     visual_theme::body(
-        &format!("{} // SALVAGE WORKSPACE", site.display_name),
+        &site.display_name,
         Rect::new(28.0, 152.0, 680.0, 30.0),
         24.0,
         visual_theme::text(),
@@ -115,13 +115,7 @@ fn draw_workspace_world(
         section_hazards: section.map_or(&[], |value| value.hazard_tags.as_slice()),
         condition,
     });
-    ship_visual::draw_ship(
-        layout.ship,
-        ctx.session,
-        ctx.data,
-        ctx.workspace_elapsed,
-        false,
-    );
+    ship_visual::draw_flight_ship(layout.ship, ctx.session, ctx.data, ctx.workspace_elapsed);
     drone_visual::draw_deployed_drones(
         layout,
         ctx.session,

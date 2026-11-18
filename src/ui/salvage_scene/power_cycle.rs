@@ -8,7 +8,7 @@ pub(super) fn status_label(available: bool, used: u8) -> Option<&'static str> {
     if used > 0 {
         Some("POWER RESET SPENT")
     } else if available {
-        Some("POWER RESET READY // FUEL 1")
+        Some("POWER RESET READY")
     } else {
         None
     }
@@ -63,12 +63,7 @@ pub(super) fn draw_command_button(
     };
     if button(
         ctx,
-        Rect::new(
-            layout.command.x + 16.0,
-            layout.command.y + 50.0,
-            150.0,
-            44.0,
-        ),
+        layout.command_button(0, 0),
         label,
         can_scan || field_power_button || power_cycle_button,
         if can_scan {

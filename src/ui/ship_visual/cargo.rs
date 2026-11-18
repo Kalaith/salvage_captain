@@ -7,7 +7,6 @@ pub(super) fn draw_external_cargo(
     session: &GameSession,
     data: &GameData,
     elapsed: f32,
-    show_labels: bool,
 ) {
     let packed_ids: Vec<String> = session
         .expedition
@@ -45,33 +44,7 @@ pub(super) fn draw_external_cargo(
     } else {
         packed_ids
     };
-    let visible_count = cargo_ids.len().min(5);
     draw_external_loads(hull, &cargo_ids, data, elapsed);
-    if !show_labels {
-        return;
-    }
-    if cargo_ids.len() > visible_count {
-        let overflow_label = format!("+{} MORE EXTERNAL", cargo_ids.len() - visible_count);
-        draw_text(
-            &overflow_label,
-            hull.x + hull.w * 0.64,
-            hull.bottom() + 66.0,
-            9.0,
-            visual_theme::warning(),
-        );
-    }
-    let clamp_label = format!(
-        "CLAMPS {}/{}",
-        session.external_cargo_count(data, None),
-        session.external_capacity(data)
-    );
-    draw_text(
-        &clamp_label,
-        hull.x + hull.w * 0.66,
-        hull.bottom() + 52.0,
-        9.0,
-        visual_theme::amber(),
-    );
 }
 
 fn cargo_accent(silhouette: &str) -> Color {

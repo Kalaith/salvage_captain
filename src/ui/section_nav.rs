@@ -13,7 +13,7 @@ pub fn draw_section_nav(
     let current = ctx.session.workspace_section(ctx.data).ok();
     let width = (760.0 / site.sections.len().max(1) as f32).min(250.0);
     for (index, section) in site.sections.iter().enumerate() {
-        let rect = Rect::new(24.0 + index as f32 * (width + 10.0), 98.0, width, 44.0);
+        let rect = Rect::new(24.0 + index as f32 * (width + 10.0), 84.0, width, 59.0);
         let connected = section.id == expedition.workspace_section
             || current.is_some_and(|value| value.connected_sections.contains(&section.id));
         let capable = section

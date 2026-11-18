@@ -22,7 +22,6 @@ pub struct SalvageUiCopy {
     pub select_hint: String,
     pub details: String,
     pub close: String,
-    pub extract: String,
     pub stabilize: String,
     pub abandon: String,
     pub return_with_haul: String,
@@ -46,6 +45,7 @@ pub struct SalvageUiCopy {
     pub condition: String,
     pub inspection: String,
     pub field: String,
+    pub field_costs: String,
 }
 
 #[derive(Debug, Clone, Deserialize)]

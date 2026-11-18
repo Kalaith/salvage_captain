@@ -35,7 +35,7 @@ fn draw_empty_target_panel(ctx: &UiContext<'_>, frame: Rect) {
         } else {
             "NO TARGET SELECTED // TAP SCAN TO REVEAL THIS FRAME"
         },
-        Rect::new(frame.x + 18.0, frame.y + 16.0, 780.0, 30.0),
+        Rect::new(frame.x + 18.0, frame.y + 16.0, frame.w - 36.0, 30.0),
         18.0,
         visual_theme::text(),
     );
@@ -45,7 +45,7 @@ fn draw_empty_target_panel(ctx: &UiContext<'_>, frame: Rect) {
         } else {
             &copy.scan_hint
         },
-        Rect::new(frame.x + 18.0, frame.y + 50.0, 700.0, 42.0),
+        Rect::new(frame.x + 18.0, frame.y + 50.0, frame.w - 36.0, 52.0),
         17.0,
         visual_theme::text_dim(),
     );
@@ -65,24 +65,16 @@ fn draw_target_summary(
     };
     visual_theme::body(
         name,
-        Rect::new(frame.x + 18.0, frame.y + 8.0, 300.0, 35.0),
-        26.0,
+        Rect::new(frame.x + 18.0, frame.y + 8.0, 275.0, 58.0),
+        22.0,
         visual_theme::text(),
     );
     visual_theme::body(
         &format!(
-            "{} {} cr  /  POWER COST {}  /  RESERVE {}/{}",
-            copy.value,
-            target.sale_value,
-            target.energy_cost,
-            ctx.session
-                .workspace_energy()
-                .map_or(0, |(remaining, _)| remaining),
-            ctx.session
-                .workspace_energy()
-                .map_or(0, |(_, capacity)| capacity)
+            "{} {} cr  ·  {}P per pull",
+            copy.value, target.sale_value, target.energy_cost,
         ),
-        Rect::new(frame.x + 18.0, frame.y + 46.0, 300.0, 30.0),
+        Rect::new(frame.x + 18.0, frame.y + 65.0, 275.0, 29.0),
         17.0,
         visual_theme::text(),
     );
@@ -98,7 +90,7 @@ fn draw_target_summary(
             duration,
             mode.short_label()
         ),
-        Rect::new(frame.x + 18.0, frame.y + 82.0, 300.0, 28.0),
+        Rect::new(frame.x + 18.0, frame.y + 99.0, 275.0, 48.0),
         20.0,
         visual_theme::text_dim(),
     );
@@ -112,8 +104,8 @@ fn draw_target_summary(
     );
     visual_theme::body(
         &format!("{} {}", copy.danger, risk),
-        Rect::new(frame.x + 330.0, frame.y + 10.0, 228.0, 30.0),
-        23.0,
+        Rect::new(frame.x + 302.0, frame.y + 10.0, 220.0, 50.0),
+        18.0,
         if target.hazard.is_some() {
             visual_theme::warning()
         } else {
@@ -136,8 +128,8 @@ fn draw_target_summary(
     };
     visual_theme::body(
         blocked.as_deref().unwrap_or(&hazard),
-        Rect::new(frame.x + 330.0, frame.y + 48.0, 230.0, 78.0),
-        19.0,
+        Rect::new(frame.x + 302.0, frame.y + 62.0, 216.0, 85.0),
+        17.0,
         if blocked.is_some() || target.hazard.is_some() {
             visual_theme::warning()
         } else {
@@ -200,7 +192,7 @@ fn draw_commands(
             .session
             .workspace_energy()
             .is_some_and(|(remaining, _)| remaining >= WORKSPACE_STABILIZATION_ENERGY_COST);
-    let primary = Rect::new(frame.right() - 262.0, frame.y + 16.0, 244.0, 48.0);
+    let primary = Rect::new(frame.right() - 262.0, frame.y + 12.0, 244.0, 59.0);
     if active {
         draw_rectangle(
             primary.x,
@@ -237,7 +229,7 @@ fn draw_commands(
         } else if can_stabilize {
             &copy.stabilize
         } else {
-            &copy.extract
+            TransferMode::from_target(target).command_label()
         },
         !removed && (unblocked || can_stabilize),
         ButtonTone::Primary,
@@ -250,7 +242,7 @@ fn draw_commands(
     }
     if button(
         ctx,
-        Rect::new(primary.x, frame.y + 82.0, 108.0, 44.0),
+        Rect::new(primary.x, frame.y + 83.0, 110.0, 59.0),
         &copy.details,
         true,
         ButtonTone::Secondary,
@@ -259,7 +251,7 @@ fn draw_commands(
     }
     if button(
         ctx,
-        Rect::new(primary.x + 118.0, frame.y + 82.0, 126.0, 44.0),
+        Rect::new(primary.x + 118.0, frame.y + 83.0, 126.0, 59.0),
         &copy.abandon,
         !active && !removed,
         ButtonTone::Secondary,

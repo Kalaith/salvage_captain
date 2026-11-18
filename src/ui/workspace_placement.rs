@@ -138,7 +138,7 @@ fn draw_placement_footer(
     );
     if button(
         ctx,
-        Rect::new(222.0, 648.0, 220.0, 44.0),
+        Rect::new(222.0, 639.0, 220.0, 59.0),
         &copy.rotate_placement,
         target.rotatable,
         ButtonTone::Secondary,
@@ -147,7 +147,7 @@ fn draw_placement_footer(
     }
     if button(
         ctx,
-        Rect::new(780.0, 648.0, 278.0, 44.0),
+        Rect::new(780.0, 639.0, 278.0, 59.0),
         &copy.cancel_placement,
         true,
         ButtonTone::Secondary,

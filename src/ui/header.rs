@@ -304,7 +304,7 @@ fn draw_salvage_header(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
         visual_theme::panel(),
     );
     visual_theme::body(
-        "WORKSPACE // SC-07",
+        "WORKSPACE",
         Rect::new(28.0, 10.0, 210.0, 27.0),
         23.0,
         visual_theme::text(),
@@ -317,7 +317,6 @@ fn draw_salvage_header(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
         visual_theme::safe(),
     );
     draw_salvage_resources(ctx);
-    draw_line(840.0, 13.0, 840.0, 55.0, 1.0, visual_theme::structure());
     if button(
         ctx,
         Rect::new(1110.0 - HOST_CONTROLS_INSET, 12.0, 74.0, 44.0),

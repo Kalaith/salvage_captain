@@ -16,6 +16,19 @@ pub struct SalvageLayout {
 }
 
 impl SalvageLayout {
+    pub(crate) fn command_button(self, column: u8, row: u8) -> Rect {
+        let left_width = 162.0;
+        let (x, width) = if column == 0 {
+            (self.command.x + 12.0, left_width)
+        } else {
+            (
+                self.command.x + 20.0 + left_width,
+                self.command.w - 32.0 - left_width,
+            )
+        };
+        Rect::new(x, self.command.y + 31.0 + row as f32 * 62.0, width, 54.0)
+    }
+
     pub fn target_rect(self, target_id: &str) -> Option<Rect> {
         if target_id.starts_with("wreck:") {
             let (_, slot) = target_id.rsplit_once(':')?;
@@ -40,10 +53,10 @@ impl SalvageLayout {
 pub fn salvage_layout() -> SalvageLayout {
     SalvageLayout {
         viewport: Rect::new(0.0, 84.0, LOGICAL_WIDTH, LOGICAL_HEIGHT - 84.0),
-        ship: Rect::new(32.0, 330.0, 330.0, 172.0),
-        wreck: Rect::new(300.0, 196.0, 930.0, 324.0),
-        command: Rect::new(24.0, 558.0, 374.0, 144.0),
-        target_panel: Rect::new(414.0, 558.0, 838.0, 144.0),
+        ship: Rect::new(32.0, 282.0, 304.0, 159.0),
+        wreck: Rect::new(310.0, 188.0, 928.0, 304.0),
+        command: Rect::new(24.0, 552.0, 420.0, 152.0),
+        target_panel: Rect::new(458.0, 552.0, 794.0, 152.0),
         power_relay: Rect::new(472.0, 300.0, 140.0, 88.0),
         navigation_core: Rect::new(728.0, 280.0, 154.0, 96.0),
         engine_assembly: Rect::new(1010.0, 336.0, 166.0, 96.0),

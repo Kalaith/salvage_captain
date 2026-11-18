@@ -1,4 +1,5 @@
 {
+  "field_costs": "Scan {scan}P · Reset 1 fuel · Return {return} fuel",
   "help": {
     "port": "Tap a dock tab to inspect the ship, then tap its labelled service action. Tap BROWSE WRECKS to plan a run.",
     "selection": "Tap a wreck card to select it. Tap PREPARATION for optional route, crew, intel, and coverage changes, then tap DEPART.",
@@ -12,7 +13,6 @@
   "select_hint": "Tap a bracketed object, choose its transfer command, then choose where it fits in the hold.",
   "details": "DETAILS",
   "close": "CLOSE",
-  "extract": "EXTRACT",
   "stabilize": "STABILIZE -2P",
   "abandon": "LEAVE",
   "return_with_haul": "RETURN WITH HAUL",

@@ -13,7 +13,7 @@ local builds and agent-driven input; investigation items are not confirmed bugs.
   frame. Reflow port, preparation, salvage, services, and breakdown content at 960x540; keep full
   descriptions, prices, shortages, return, and cancellation readable before scaling.
 
-- [ ] **P1 — Finish salvage framing and command hierarchy.** Refine `src/ui/salvage_scene.rs`,
+- [x] **P1 — Finish salvage framing and command hierarchy.** Refine `src/ui/salvage_scene.rs`,
   `scene_layout.rs`, and the extraction/decision panels so the wreck and selected beam target have
   space, telemetry has one home, and scan/pull/reset/return costs remain visible.
 

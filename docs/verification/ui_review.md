@@ -47,6 +47,16 @@ keeps its touch areas distinct. Checked standard and low-funds compact
 captures and the 1280×720 full-cell state. Formatting, strict Clippy, the
 source gate and five existing Port checks passed.
 
+## Salvage framing and commands — 2026-11-18
+
+The wreck and workboat share a clear beam path. The field notice sits below
+the wreck. Power, hold and clamp use live in the header. The command strip shows
+scan, reset and return costs, and each target shows its own pull cost and
+transfer command. The compact scan, active pull, depleted power and placement
+captures and the normal hazard and drone-order captures cover the revised
+layout. Formatting, strict Clippy, the source gate, workspace-transfer and
+existing mount checks passed.
+
 ## Preparation and phase navigation
 
 Port navigation now sits at the left of the standard header, separate from the

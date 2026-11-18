@@ -23,19 +23,6 @@ pub fn tractor_nozzle(rect: Rect) -> Vec2 {
     )
 }
 
-pub fn draw_ship(rect: Rect, session: &GameSession, data: &GameData, elapsed: f32, selected: bool) {
-    draw_vessel(ShipView {
-        rect,
-        session,
-        data,
-        elapsed,
-        selected,
-        selected_module: None,
-        show_labels: true,
-        docked: false,
-    });
-}
-
 pub fn draw_ship_with_selection(
     rect: Rect,
     session: &GameSession,
@@ -51,7 +38,6 @@ pub fn draw_ship_with_selection(
         elapsed,
         selected,
         selected_module,
-        show_labels: false,
         docked: true,
     });
 }
@@ -64,7 +50,6 @@ pub fn draw_flight_ship(rect: Rect, session: &GameSession, data: &GameData, elap
         elapsed,
         selected: false,
         selected_module: None,
-        show_labels: false,
         docked: false,
     });
 }
@@ -76,7 +61,6 @@ struct ShipView<'a> {
     elapsed: f32,
     selected: bool,
     selected_module: Option<&'a str>,
-    show_labels: bool,
     docked: bool,
 }
 
@@ -109,26 +93,11 @@ fn draw_vessel(view: ShipView<'_>) {
         view.elapsed,
         view.selected_module,
     );
-    cargo::draw_external_cargo(
-        hull,
-        view.session,
-        view.data,
-        view.elapsed,
-        view.show_labels,
-    );
+    cargo::draw_external_cargo(hull, view.session, view.data, view.elapsed);
     if view.selected {
         mounts::draw_brackets(hull, visual_theme::cyan());
     }
     if view.selected_module == Some("engine_core") {
         mounts::draw_brackets(tractor_emitter_rect(view.rect), visual_theme::amber());
-    }
-    if view.show_labels && !view.docked {
-        draw_text(
-            "SALVAGE WORKBOAT  //  SC-07",
-            hull.x + 4.,
-            hull.bottom() + 52.,
-            12.,
-            visual_theme::text_dim(),
-        );
     }
 }
