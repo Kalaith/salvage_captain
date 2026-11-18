@@ -30,7 +30,7 @@ local builds and agent-driven input; investigation items are not confirmed bugs.
   repair/refuel/purchase/intel/cargo results, retries, pause/resume, and closed drawers. Keep
   failures readable beside the action and important outcomes retrievable after notices expire.
 
-- [ ] **P2 — Complete a local haul and recovery journey.** Use agent input for discovery,
+- [x] **P2 — Complete a local haul and recovery journey.** Use agent input for discovery,
   preparation/insurance, departure, scan/extraction, cargo handling, return/disposition, journal,
   Help, and save/load. Include private hauls, depleted power, drones/hazards, large balances, and
   reduced motion; refresh matching evidence.

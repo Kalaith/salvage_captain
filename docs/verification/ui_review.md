@@ -1,4 +1,4 @@
-# UI verification — 2026-10-04
+# UI verification
 
 ## Browser canvas and picking — 2026-11-18
 
@@ -91,7 +91,35 @@ displayed their receipts. Invalid placement and movement displayed errors,
 and a valid placement or cancellation cleared the error. Formatting, strict
 Clippy, the source gate, five feedback tests and the WASM release build passed.
 
-## Preparation and phase navigation
+## Local haul and checkpoint recovery — 2026-11-18
+
+The current WebGL build completed two touch-driven Chrome runs:
+
+- **1280×720, insured.** Discovered a free wreck, returned to the authored
+  merchant site, purchased intel and coverage, scanned, reopened placement
+  Help, retried an occupied cell, recovered the battery, and moved it after
+  cancelling a blocked move. The journal recorded the insured voyage and
+  two-fuel return burn. Breakdown yielded two alloy and three electronics.
+  Loading the checkpoint restored the balances, discovery, voyage and lessons.
+- **960×540, private.** Seeded a local checkpoint with a 2.1-billion-credit
+  balance, then used the visible Service and Equipment controls to refuel,
+  repair, buy a field cell and install a Drone Bay. Switched drone orders,
+  attempted the electrical-arcs target, and used the cell after three
+  cancelled pulls depleted the reserve. The completed haul recorded no
+  contract or insurance, five electronics from breakdown and a two-fuel
+  return burn. Reduced Motion held outbound scenery fixed while progress
+  advanced.
+
+The hidden capture harness refreshed matching placement, private debrief,
+reduced-motion return, journal and drone-log scenes. Browser input used
+emulated touch in Chrome.
+
+The full Cargo suite passed all 283 checks after removing the obsolete
+state-prompt copy tests. Formatting and strict Clippy also passed.
+
+## Earlier verification — 2026-10-04
+
+### Preparation and phase navigation
 
 Port navigation now sits at the left of the standard header, separate from the
 right-side menu. Header resource labels and values have separate lines. Coverage
@@ -129,7 +157,7 @@ coverage disclosure improved. Useful card area is preserved. Help completion,
 touch-only operation, compact text/targets and durable transaction feedback remain
 open; this batch does not claim acceptance of the entire interface.
 
-## Feedback lifetime
+### Feedback lifetime
 
 Replaced message-text heuristics with explicit transient notices and persistent
 errors. Ordinary outcomes expire after four active seconds. Pause and Help
@@ -143,7 +171,7 @@ Cargo test suite and its 800-line source gate passed. Five feedback regressions
 cover wording-independent expiry, error persistence, paused time, retry results
 and clearing on phase changes. No tests were run between individual edits.
 
-## Native captures
+### Native captures
 
 The shared hidden-window wrapper refreshed `ui_port_repaired.png`,
 `ui_salvage_log.png`, `ui_salvage_placement.png`, `ui_inventory_full.png`,
@@ -170,7 +198,7 @@ fuel costs, some service/coverage copy and debrief breakdown yields. Buttons
 with 44 logical-pixel faces also shrink below the 44 CSS-pixel target. These are
 confirmed compact-layout defects, not an accepted minimum support declaration.
 
-## UI_STYLE review boundaries
+### UI_STYLE review boundaries
 
 | Criterion | Observation / remaining verification |
 | --- | --- |
