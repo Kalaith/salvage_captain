@@ -125,7 +125,7 @@ impl Game {
             Ok(message) => self.show_extraction_result(target_id, message, resolution_explanation),
             Err(error) => {
                 self.session.cancel_workspace_transfer();
-                self.workspace_error(error);
+                self.note_error(error);
             }
         }
     }
@@ -157,21 +157,18 @@ impl Game {
             if lost { "LOST" } else { "RECOVERED" }
         );
         self.workspace_notice_timer = 5.0;
-        self.note(match resolution_explanation {
+        self.receipt(match resolution_explanation {
             Some(explanation) => format!("{message} {explanation}"),
             None => message,
         });
     }
 
-    pub(crate) fn workspace_error(&mut self, message: String) {
-        self.workspace_notice = message.clone();
-        self.workspace_notice_warning = true;
-        self.workspace_notice_timer = 5.0;
-        self.note_error(message);
-    }
-
     pub(crate) fn note(&mut self, message: impl Into<String>) {
         self.feedback.notice(message);
+    }
+
+    pub(crate) fn receipt(&mut self, message: impl Into<String>) {
+        self.feedback.receipt(message);
     }
 
     pub(crate) fn note_error(&mut self, message: impl Into<String>) {

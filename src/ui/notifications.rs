@@ -30,6 +30,37 @@ pub fn draw_pause(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
     );
     draw_pause_controls(ctx, actions);
     draw_pause_checkpoint(ctx);
+    if !ctx.latest_outcome.is_empty() {
+        visual_theme::body(
+            &ctx.data.salvage_ui.latest_action,
+            Rect::new(300.0, 488.0, 680.0, 24.0),
+            16.0,
+            visual_theme::cyan(),
+        );
+        visual_theme::body(
+            ctx.latest_outcome,
+            Rect::new(300.0, 516.0, 680.0, 84.0),
+            18.0,
+            visual_theme::text(),
+        );
+    }
+}
+
+pub(super) fn draw_feedback(ctx: &UiContext<'_>, rect: Rect) {
+    if ctx.message.is_empty() {
+        return;
+    }
+    panel(rect, visual_theme::panel_soft());
+    visual_theme::body(
+        ctx.message,
+        Rect::new(rect.x + 14.0, rect.y + 4.0, rect.w - 28.0, rect.h - 6.0),
+        17.0,
+        if ctx.feedback_warning {
+            visual_theme::warning()
+        } else {
+            visual_theme::text()
+        },
+    );
 }
 
 pub fn draw_help(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {

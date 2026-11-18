@@ -26,7 +26,7 @@ local builds and agent-driven input; investigation items are not confirmed bugs.
   scan/selection/preparation/inventory teaching progress, and keep placement commitment/cancellation
   plus market/checkpoint explanations reachable by tap. Put new copy in the existing JSON catalogue.
 
-- [ ] **P2 — Make action feedback visible in every phase.** Exercise
+- [x] **P2 — Make action feedback visible in every phase.** Exercise
   repair/refuel/purchase/intel/cargo results, retries, pause/resume, and closed drawers. Keep
   failures readable beside the action and important outcomes retrievable after notices expire.
 

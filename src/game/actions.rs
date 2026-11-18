@@ -16,6 +16,7 @@ impl Game {
                 }
             }
             UiAction::NewGame => {
+                self.feedback = super::feedback::Feedback::default();
                 self.data.clear_wreck_instances();
                 self.session = GameSession::new(&self.data);
                 self.session.discovery_seed = macroquad::miniquad::date::now().to_bits();
@@ -90,7 +91,7 @@ impl Game {
             }
             UiAction::BuyReconnaissance(site_id) => {
                 match self.session.buy_reconnaissance(site_id, &self.data) {
-                    Ok(message) => self.note(message),
+                    Ok(message) => self.receipt(message),
                     Err(error) => self.note_error(error),
                 }
             }
@@ -107,15 +108,15 @@ impl Game {
             UiAction::CycleVoyagePlan => briefing::cycle_plan(self),
             UiAction::CycleCrew => briefing::cycle_crew(self),
             UiAction::RestCrew => match self.session.rest_crew() {
-                Ok(message) => self.note(message),
+                Ok(message) => self.receipt(message),
                 Err(error) => self.note_error(error),
             },
             UiAction::TrainCrew => match self.session.train_crew(&self.data) {
-                Ok(message) => self.note(message),
+                Ok(message) => self.receipt(message),
                 Err(error) => self.note_error(error),
             },
             UiAction::UseFieldPowerCell => match self.session.use_field_power_cell() {
-                Ok(message) => self.note(message),
+                Ok(message) => self.receipt(message),
                 Err(error) => self.note_error(error),
             },
             UiAction::CycleReturnPolicy => {
@@ -151,12 +152,20 @@ impl Game {
             return;
         }
         match self.session.finish_packing(&self.data) {
-            Ok(message) => {
+            Ok(_) => {
                 self.workspace_extraction = None;
                 self.workspace_risk = None;
                 self.workspace_placement_rotation = None;
                 self.transition(StateTransition::ToReturnTravel);
-                self.note(format!("{message} Tap DOCK NOW to enter the yard debrief."));
+                if let Some(voyage) = self.session.last_voyage() {
+                    self.receipt(
+                        self.data
+                            .transit_ui
+                            .return_burn
+                            .replace("{fuel}", &voyage.return_fuel.to_string())
+                            .replace("{remaining}", &self.session.economy.fuel.to_string()),
+                    );
+                }
             }
             Err(error) => self.note_error(error),
         }
@@ -177,11 +186,10 @@ impl Game {
         };
         match self.session.dispose(object_id, *disposition, &self.data) {
             Ok(message) => {
-                self.note(message);
                 if self.session.returned.is_empty() {
                     self.transition(StateTransition::ToPort);
-                    self.note("At the port. Shipyard ready.");
                 }
+                self.receipt(message);
             }
             Err(error) => self.note_error(error),
         }
@@ -280,7 +288,7 @@ impl Game {
                                 .find(|item| item.permanent)
                                 .map(|item| item.id.clone());
                         }
-                        self.note(message);
+                        self.receipt(message);
                     }
                     Err(error) => self.note_error(error),
                 }
@@ -291,31 +299,31 @@ impl Game {
                         self.port_selected_module = Some(module_id.clone());
                         self.port_tab = crate::ui::port_panel::PortTab::Equipment;
                         self.port_loadouts_open = false;
-                        self.note(message);
+                        self.receipt(message);
                     }
                     Err(error) => self.note_error(error),
                 }
             }
             UiAction::Refuel => match self.session.refuel(&self.data) {
-                Ok(message) => self.note(message),
+                Ok(message) => self.receipt(message),
                 Err(error) => self.note_error(error),
             },
             UiAction::Repair => match self.session.repair(&self.data) {
-                Ok(message) => self.note(message),
+                Ok(message) => self.receipt(message),
                 Err(error) => self.note_error(error),
             },
             UiAction::RefineAlloy => match self
                 .session
                 .refine_resource(crate::engine::refinery::RefineryResource::Alloy, &self.data)
             {
-                Ok(message) => self.note(message),
+                Ok(message) => self.receipt(message),
                 Err(error) => self.note_error(error),
             },
             UiAction::RefineElectronics => match self.session.refine_resource(
                 crate::engine::refinery::RefineryResource::Electronics,
                 &self.data,
             ) {
-                Ok(message) => self.note(message),
+                Ok(message) => self.receipt(message),
                 Err(error) => self.note_error(error),
             },
             _ => return false,
@@ -333,7 +341,7 @@ impl Game {
                 match save::save_session(&self.session, &self.data) {
                     Ok(()) => {
                         self.refresh_save_state();
-                        self.note("Safe checkpoint saved.");
+                        self.receipt("Safe checkpoint saved.");
                     }
                     Err(error) => self.note_error(format!("Save failed: {error}")),
                 }
@@ -356,6 +364,7 @@ impl Game {
             }
         }
         self.session = session;
+        self.feedback = super::feedback::Feedback::default();
         let restored_state = if let Some(expedition) = &self.session.expedition {
             if expedition.workspace_scanned {
                 GameState::SalvageWorkspace

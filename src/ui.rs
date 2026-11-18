@@ -142,6 +142,8 @@ pub struct UiContext<'a> {
     pub inventory_move_rotation: Option<u8>,
     pub workspace_placement_rotation: Option<u8>,
     pub message: &'a str,
+    pub latest_outcome: &'a str,
+    pub feedback_warning: bool,
     pub save_exists: bool,
     pub settings_open: bool,
     pub help_open: bool,

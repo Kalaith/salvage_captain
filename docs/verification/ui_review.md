@@ -76,6 +76,15 @@ those flags with the voyage, wreck board and disposition. Port Help explains
 market quotes and checkpoint recovery. Formatting, strict Clippy, the source
 gate, the existing save round-trip and the WASM release build passed.
 
+## Action outcomes — 2026-11-18
+
+At 960×540 in Chrome, the repair notice stayed visible after Service closed,
+survived a pause longer than its active lifetime, and cleared during active
+play. The menu retained the last action after expiry. Refuel and intel
+displayed their receipts. Invalid placement and movement displayed errors,
+and a valid placement or cancellation cleared the error. Formatting, strict
+Clippy, the source gate, five feedback tests and the WASM release build passed.
+
 ## Preparation and phase navigation
 
 Port navigation now sits at the left of the standard header, separate from the

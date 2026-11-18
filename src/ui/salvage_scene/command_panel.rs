@@ -87,10 +87,12 @@ pub(super) fn draw_command_panel(
 }
 
 pub(super) fn draw_notice(ctx: &UiContext<'_>) {
-    if ctx.workspace_notice.is_empty() || ctx.workspace_notice_timer <= 0.0 {
+    let rect = Rect::new(24.0, 496.0, 1228.0, 48.0);
+    if ctx.feedback_warning || ctx.workspace_notice_timer <= 0.0 || ctx.workspace_notice.is_empty()
+    {
+        super::super::notifications::draw_feedback(ctx, rect);
         return;
     }
-    let rect = Rect::new(24.0, 496.0, 1228.0, 48.0);
     visual_theme::surface(rect);
     visual_theme::body(
         ctx.workspace_notice,

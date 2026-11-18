@@ -29,6 +29,7 @@ impl Game {
     pub fn begin_capture_scene(&mut self, scene: &str) {
         self.data.clear_wreck_instances();
         self.session = GameSession::new(&self.data);
+        self.feedback = super::feedback::Feedback::default();
         self.travel_elapsed = 0.0;
         self.workspace_elapsed = 0.0;
         self.workspace_camera_shift = 1.0;
@@ -86,8 +87,11 @@ impl Game {
             self.session.career.record_contract_failure();
             logbook::configure(self, scene);
         }
-        let capture_message = (scene == "port_repaired" || scene.starts_with("salvage_placement"))
-            .then(|| self.feedback.message().to_owned());
+        let capture_message = (matches!(
+            scene,
+            "port_repaired" | "return_travel" | "return_travel_private_haul"
+        ) || scene.starts_with("salvage_placement"))
+        .then(|| self.feedback.message().to_owned());
         self.resume_state = if scene == "travel_paused" {
             GameState::Travel
         } else {

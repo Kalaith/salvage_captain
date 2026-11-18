@@ -46,7 +46,7 @@ impl Game {
                 self.workspace_risk = None;
                 self.note(message);
             }
-            Err(error) => self.workspace_error(error),
+            Err(error) => self.note_error(error),
         }
     }
 
@@ -56,8 +56,8 @@ impl Game {
             return;
         }
         match self.session.power_cycle_workspace(&self.data) {
-            Ok(message) => self.note(message),
-            Err(error) => self.workspace_error(error),
+            Ok(message) => self.receipt(message),
+            Err(error) => self.note_error(error),
         }
     }
 
@@ -69,9 +69,9 @@ impl Game {
         match self.session.cycle_drone_directive(&self.data) {
             Ok(message) => {
                 self.refresh_selected_target_risk();
-                self.note(message);
+                self.receipt(message);
             }
-            Err(error) => self.workspace_error(error),
+            Err(error) => self.note_error(error),
         }
     }
 
@@ -105,7 +105,7 @@ impl Game {
             .switch_workspace_section(&section_id, &self.data)
         {
             Ok(message) => self.finish_section_switch(message, moving_camera),
-            Err(error) => self.workspace_error(error),
+            Err(error) => self.note_error(error),
         }
     }
 
@@ -174,7 +174,7 @@ impl Game {
                 self.refresh_target_risk(&target_id);
                 self.note(message);
             }
-            Err(error) => self.workspace_error(error),
+            Err(error) => self.note_error(error),
         }
     }
 
@@ -190,7 +190,7 @@ impl Game {
                 self.note(self.data.salvage_ui.choose_destination.clone());
             }
             Ok(Some(reason)) => self.note_error(reason),
-            Err(error) => self.workspace_error(error),
+            Err(error) => self.note_error(error),
         }
     }
 

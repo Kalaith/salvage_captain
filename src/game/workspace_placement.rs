@@ -63,7 +63,7 @@ impl Game {
                         self.workspace_placement_rotation = None;
                         self.note(format!("{} {}", mode.engaged_message(), power_message));
                     }
-                    Err(error) => self.workspace_error(error),
+                    Err(error) => self.note_error(error),
                 }
             }
             _ => unreachable!("placement actions matched above"),

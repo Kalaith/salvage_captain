@@ -161,6 +161,9 @@ pub fn draw_transit(ctx: &UiContext<'_>, leg: FlightLeg, actions: &mut Vec<UiAct
     }
     draw_progress(ctx, leg, layout, progress);
     draw_commands(ctx, leg, layout, progress, site.is_some(), actions);
+    if ctx.feedback_warning || leg == FlightLeg::Homebound {
+        notifications::draw_feedback(ctx, Rect::new(24.0, 514.0, 1228.0, 52.0));
+    }
 }
 
 fn draw_progress(

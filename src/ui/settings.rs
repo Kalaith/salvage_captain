@@ -50,6 +50,9 @@ pub fn draw_settings(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
         13.0,
         visual_theme::text_dim(),
     );
+    if ctx.feedback_warning {
+        notifications::draw_feedback(ctx, Rect::new(356.0, 430.0, 568.0, 46.0));
+    }
     if button(
         ctx,
         Rect::new(356.0, 482.0, 276.0, 52.0),

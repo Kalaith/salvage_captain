@@ -264,38 +264,7 @@ fn active_screen(ctx: &UiContext<'_>) -> GameState {
 }
 
 pub(super) fn draw_footer(ctx: &UiContext<'_>) {
-    if ctx.message.is_empty() {
-        return;
-    }
-    let text = clipped(ctx.message, 92);
-    let measured = measure_text(&text, None, 16, 1.0).width;
-    let rect = Rect::new(
-        ((LOGICAL_WIDTH - measured - 36.0) * 0.5).max(24.0),
-        LOGICAL_HEIGHT - 42.0,
-        measured + 36.0,
-        28.0,
-    );
-    draw_rectangle(
-        rect.x,
-        rect.y,
-        rect.w,
-        rect.h,
-        visual_theme::with_alpha(visual_theme::panel(), 0.92),
-    );
-    draw_rectangle_lines(
-        rect.x,
-        rect.y,
-        rect.w,
-        rect.h,
-        1.0,
-        visual_theme::cyan_dim(),
-    );
-    visual_theme::body(
-        &text,
-        Rect::new(rect.x + 18.0, rect.y + 5.0, rect.w - 24.0, rect.h - 4.0),
-        16.0,
-        visual_theme::text(),
-    );
+    notifications::draw_feedback(ctx, Rect::new(24.0, 676.0, 1232.0, 38.0));
 }
 
 fn draw_salvage_header(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {

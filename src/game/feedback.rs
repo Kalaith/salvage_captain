@@ -4,11 +4,25 @@
 pub struct Feedback {
     message: String,
     remaining: Option<f32>,
+    latest_outcome: String,
 }
 
 impl Feedback {
     pub fn message(&self) -> &str {
         &self.message
+    }
+
+    pub fn latest_outcome(&self) -> &str {
+        &self.latest_outcome
+    }
+
+    pub fn is_error(&self) -> bool {
+        self.remaining.is_none() && !self.message.is_empty()
+    }
+
+    pub fn receipt(&mut self, message: impl Into<String>) {
+        self.notice(message);
+        self.latest_outcome.clone_from(&self.message);
     }
 
     pub fn notice(&mut self, message: impl Into<String>) {
@@ -20,6 +34,7 @@ impl Feedback {
     pub fn error(&mut self, message: impl Into<String>) {
         self.message = message.into();
         self.remaining = None;
+        self.latest_outcome.clone_from(&self.message);
     }
 
     pub fn clear(&mut self) {

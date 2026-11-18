@@ -134,7 +134,11 @@ fn draw_placement_footer(
         ctx.message,
         Rect::new(222.0, 594.0, 470.0, 38.0),
         18.0,
-        visual_theme::amber(),
+        if ctx.feedback_warning {
+            visual_theme::warning()
+        } else {
+            visual_theme::amber()
+        },
     );
     if button(
         ctx,

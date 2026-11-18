@@ -25,7 +25,9 @@ pub fn draw_site_selection(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
     } else {
         ctx.message
     };
-    if !message.is_empty() {
+    if ctx.feedback_warning {
+        notifications::draw_feedback(ctx, Rect::new(24.0, 80.0, 1232.0, 40.0));
+    } else if !message.is_empty() {
         visual_theme::body(
             message,
             Rect::new(28.0, 86.0, 1224.0, 36.0),

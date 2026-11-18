@@ -156,7 +156,7 @@ impl Game {
                     match result {
                         Ok(message) => {
                             self.session.lessons.moved_cargo = true;
-                            self.note(message);
+                            self.receipt(message);
                         }
                         Err(error) => self.note_error(error),
                     }
@@ -164,26 +164,26 @@ impl Game {
             }
             UiAction::CancelDrag => {
                 self.inventory.cancel_move();
-                self.note(self.data.salvage_ui.inventory_copy.move_cancelled.clone());
+                self.receipt(self.data.salvage_ui.inventory_copy.move_cancelled.clone());
             }
             UiAction::Rotate(id) if self.inventory.selected_id() == Some(id.as_str()) => {
                 if self.inventory.moving_id().is_some() {
                     self.inventory.rotate_move(&self.data);
                 } else {
                     match self.session.rotate_cargo(id, &self.data) {
-                        Ok(message) => self.note(message),
+                        Ok(message) => self.receipt(message),
                         Err(error) => self.note_error(error),
                     }
                 }
             }
             UiAction::Discard(id) if self.inventory.selected_id() == Some(id.as_str()) => {
                 match self.session.set_cargo_status(id, CargoStatus::Discarded) {
-                    Ok(message) => self.note(message),
+                    Ok(message) => self.receipt(message),
                     Err(error) => self.note_error(error),
                 }
             }
             UiAction::LeaveAll => match self.session.leave_all_pending() {
-                Ok(()) => self.note(self.data.salvage_ui.inventory_copy.left_pending.clone()),
+                Ok(()) => self.receipt(self.data.salvage_ui.inventory_copy.left_pending.clone()),
                 Err(error) => self.note_error(error),
             },
             UiAction::ReturnToWorkspace if self.session.expedition.is_some() => {

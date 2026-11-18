@@ -72,4 +72,7 @@ pub fn draw_main_menu(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
         12.0,
         visual_theme::text_dim(),
     );
+    if ctx.feedback_warning {
+        notifications::draw_feedback(ctx, Rect::new(300.0, 584.0, 680.0, 76.0));
+    }
 }

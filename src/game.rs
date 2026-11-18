@@ -179,6 +179,8 @@ impl Game {
             inventory_move_rotation: self.inventory.move_rotation(),
             workspace_placement_rotation: self.workspace_placement_rotation,
             message: self.feedback.message(),
+            latest_outcome: self.feedback.latest_outcome(),
+            feedback_warning: self.feedback.is_error(),
             save_exists: self.save_exists,
             settings_open: self.settings_open,
             help_open: self.help_open,

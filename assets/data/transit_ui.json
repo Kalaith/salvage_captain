@@ -16,6 +16,7 @@
   "return_cruise": "Homeward cruise",
   "return_approach": "Approaching the yard",
   "return_ready": "Ready to dock",
+  "return_burn": "Return burn used {fuel} fuel. {remaining} fuel remains.",
   "fuel": "FUEL",
   "hull": "HULL",
   "cargo": "CARGO",

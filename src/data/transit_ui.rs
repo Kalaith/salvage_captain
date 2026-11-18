@@ -21,6 +21,7 @@ pub struct TransitUiCopy {
     pub return_cruise: String,
     pub return_approach: String,
     pub return_ready: String,
+    pub return_burn: String,
     pub fuel: String,
     pub hull: String,
     pub cargo: String,
