@@ -48,7 +48,7 @@ pub(super) fn draw_header(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
             UiAction::ToggleWorkspaceLog,
         ),
         GameState::CargoInventory => (
-            "INVENTORY // SC-07",
+            "INVENTORY",
             "SECURED CARGO",
             "",
             UiAction::ReturnToWorkspace,

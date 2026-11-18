@@ -36,6 +36,46 @@ impl GameSession {
         rotation: u8,
         data: &GameData,
     ) -> Result<String, String> {
+        let layout = self.layout_with_cargo(object_id, position, rotation, data)?;
+        let object = data
+            .salvage_objects
+            .get(object_id)
+            .expect("validated cargo");
+        let cargo = self
+            .expedition
+            .as_mut()
+            .and_then(|expedition| {
+                expedition
+                    .cargo
+                    .iter_mut()
+                    .find(|item| item.object_id == object_id)
+            })
+            .ok_or_else(|| "that salvage is no longer available".to_owned())?;
+        cargo.status = CargoStatus::Packed;
+        cargo.position = Some(position);
+        cargo.rotation = rotation % 2;
+        self.ship_layout = layout;
+        Ok(format!("Packed {}", object.display_name))
+    }
+
+    pub fn validate_cargo_placement(
+        &self,
+        object_id: &str,
+        position: GridPosition,
+        rotation: u8,
+        data: &GameData,
+    ) -> Result<(), String> {
+        self.layout_with_cargo(object_id, position, rotation, data)
+            .map(|_| ())
+    }
+
+    fn layout_with_cargo(
+        &self,
+        object_id: &str,
+        position: GridPosition,
+        rotation: u8,
+        data: &GameData,
+    ) -> Result<ShipLayout, String> {
         if self.workspace_transfer().is_some() {
             return Err(data.salvage_ui.transfer_busy.clone());
         }
@@ -43,6 +83,12 @@ impl GameSession {
             .salvage_objects
             .get(object_id)
             .ok_or_else(|| format!("unknown salvage object '{object_id}'"))?;
+        if !self
+            .inventory_cargo()
+            .any(|cargo| cargo.object_id == object_id)
+        {
+            return Err("that salvage is no longer available".to_owned());
+        }
         if TransferMode::from_target(object).uses_external_rig() {
             let used = self.external_cargo_count(data, Some(object_id));
             let capacity = self.external_capacity(data);
@@ -51,68 +97,22 @@ impl GameSession {
                     "No external clamp is free ({used}/{capacity}). Leave this load behind or upgrade the ship."
                 ));
             }
-        } else if self.internal_cargo_count(data, Some(object_id)) >= self.internal_cargo_capacity()
-        {
-            return Err(format!(
-                "No internal cargo berth is free ({}/{}). Leave this load behind or expand the cargo bay.",
-                self.internal_cargo_count(data, Some(object_id)),
-                self.internal_cargo_capacity()
-            ));
-        }
-        let previous = self
-            .expedition
-            .as_ref()
-            .and_then(|expedition| {
-                expedition
-                    .cargo
-                    .iter()
-                    .find(|item| item.object_id == object_id)
-            })
-            .and_then(|item| item.position.map(|old| (old, item.rotation)));
-        if previous.is_none() {
-            let is_pending = self.expedition.as_ref().is_some_and(|expedition| {
-                expedition
-                    .cargo
-                    .iter()
-                    .any(|item| item.object_id == object_id && item.status == CargoStatus::Pending)
-            });
-            if !is_pending {
-                return Err("that salvage is no longer available".to_owned());
+        } else {
+            let used = self.internal_cargo_count(data, Some(object_id));
+            let capacity = self.internal_cargo_capacity();
+            if used >= capacity {
+                return Err(format!(
+                    "No internal cargo berth is free ({used}/{capacity}). Leave this load behind or expand the cargo bay."
+                ));
             }
         }
         let layout_id = cargo_layout_id(object_id);
-        self.ship_layout.remove(&layout_id);
-        if let Err(error) =
-            self.ship_layout
-                .can_place(&layout_id, object.footprint, position, rotation)
-        {
-            if let Some((old_position, old_rotation)) = previous {
-                let _ = self.ship_layout.place(
-                    layout_id.clone(),
-                    object.footprint,
-                    old_position,
-                    old_rotation,
-                    false,
-                );
-            }
-            return Err(error.to_string());
-        }
-        self.ship_layout
+        let mut layout = self.ship_layout.clone();
+        layout.remove(&layout_id);
+        layout
             .place(layout_id, object.footprint, position, rotation, false)
             .map_err(|error| error.to_string())?;
-        let expedition = self
-            .expedition
-            .as_mut()
-            .ok_or_else(|| "there is no active expedition".to_owned())?;
-        let cargo = expedition
-            .cargo
-            .iter_mut()
-            .find(|item| item.object_id == object_id)
-            .ok_or_else(|| "that salvage is not in the current expedition".to_owned())?;
-        cargo.status = CargoStatus::Packed;
-        cargo.position = Some(position);
-        cargo.rotation = rotation % 2;
-        Ok(format!("Packed {}", object.display_name))
+        Ok(layout)
     }
 
     pub fn set_cargo_status(

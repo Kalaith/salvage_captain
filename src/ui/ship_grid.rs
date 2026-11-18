@@ -43,7 +43,7 @@ pub fn cell_at(
     width: i32,
     height: i32,
 ) -> Option<GridPosition> {
-    if !rect.contains(point) {
+    if !rect.contains(point) || point.x >= rect.right() || point.y >= rect.bottom() {
         return None;
     }
     Some(GridPosition::new(

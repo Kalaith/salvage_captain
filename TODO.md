@@ -17,7 +17,7 @@ local builds and agent-driven input; investigation items are not confirmed bugs.
   `scene_layout.rs`, and the extraction/decision panels so the wreck and selected beam target have
   space, telemetry has one home, and scan/pull/reset/return costs remain visible.
 
-- [ ] **P1 — Verify the implemented contextual cargo actions.** MOVE/ROTATE/DROP selection is
+- [x] **P1 — Verify the implemented contextual cargo actions.** MOVE/ROTATE/DROP selection is
   already implemented. Exercise page changes, occupied/invalid/rotated cells, full hold, pending
   cargo, move cancellation, and return risk/fuel in `src/ui/ship_grid.rs` and the cargo action
   handlers; fix reproduced lost-selection or charging errors.

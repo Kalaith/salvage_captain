@@ -57,6 +57,16 @@ captures and the normal hazard and drone-order captures cover the revised
 layout. Formatting, strict Clippy, the source gate, workspace-transfer and
 existing mount checks passed.
 
+## Contextual cargo actions — 2026-11-18
+
+Chrome touch input exercised occupied placement, cancellation before a pull,
+inventory move, a blocked move retry and cancellation. The insured haul
+returned with its item intact and burned exactly two fuel. Five inventory
+and five workspace-transfer tests exercised paging, dropping the last row,
+pending and rotated placement, full berths and clamps, and rejection without
+charging power. The move preview now uses the same capacity and grid checks as
+the action. A failed move preserves the original layout and selected rotation.
+
 ## Preparation and phase navigation
 
 Port navigation now sits at the left of the standard header, separate from the

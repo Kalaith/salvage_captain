@@ -393,11 +393,9 @@ fn draw_dragged_ghost(
         ctx.session.ship_layout.width,
         ctx.session.ship_layout.height,
     );
-    let mut layout = ctx.session.ship_layout.clone();
-    let layout_id = format!("cargo:{}", object.id);
-    layout.remove(&layout_id);
-    let valid = layout
-        .can_place(&layout_id, object.footprint, position, rotation)
+    let valid = ctx
+        .session
+        .validate_cargo_placement(&object.id, position, rotation, ctx.data)
         .is_ok();
     draw_rectangle_lines(
         ghost.x + 2.0,

@@ -46,13 +46,13 @@ fn draw_hold(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
     if ctx.dragged_item.is_some() {
         visual_theme::body(
             &copy.placing_hint,
-            Rect::new(44.0, 518.0, 410.0, 46.0),
-            19.0,
+            Rect::new(44.0, 508.0, 410.0, 53.0),
+            17.0,
             visual_theme::text(),
         );
         if button(
             ctx,
-            Rect::new(44.0, 616.0, 410.0, 44.0),
+            Rect::new(44.0, 610.0, 410.0, 59.0),
             &copy.cancel_move,
             true,
             ButtonTone::Secondary,
@@ -62,8 +62,8 @@ fn draw_hold(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
     } else if ctx.session.inventory_cargo().next().is_some() {
         visual_theme::body(
             &copy.move_hint,
-            Rect::new(44.0, 512.0, 410.0, 42.0),
-            19.0,
+            Rect::new(44.0, 508.0, 410.0, 53.0),
+            17.0,
             visual_theme::text_dim(),
         );
     }
@@ -102,7 +102,7 @@ fn draw_return_controls(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
         );
     } else if button(
         ctx,
-        Rect::new(44.0, 602.0, 410.0, 48.0),
+        Rect::new(44.0, 610.0, 410.0, 59.0),
         &policy_label,
         true,
         ButtonTone::Secondary,

@@ -9,7 +9,7 @@ pub(super) fn draw_manifest(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
     visual_theme::surface(Rect::new(496.0, 84.0, 760.0, 588.0));
     visual_theme::body(
         &copy.cargo_title,
-        Rect::new(516.0, 102.0, 700.0, 34.0),
+        Rect::new(516.0, 102.0, 320.0, 40.0),
         26.0,
         visual_theme::text(),
     );
@@ -159,7 +159,7 @@ fn draw_cargo_actions(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
     let moving = ctx.dragged_item.is_some();
     visual_theme::body(
         &copy.selected.replace("{number}", &(index + 1).to_string()),
-        Rect::new(516.0, 466.0, 720.0, 26.0),
+        Rect::new(516.0, 454.0, 720.0, 32.0),
         20.0,
         visual_theme::cyan(),
     );
@@ -193,7 +193,7 @@ fn draw_cargo_actions(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
     ] {
         if button(
             ctx,
-            Rect::new(516.0 + offset, 498.0, 232.0, 44.0),
+            Rect::new(516.0 + offset, 489.0, 232.0, 54.0),
             label,
             enabled,
             tone,
@@ -226,7 +226,7 @@ fn draw_pagination(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>, count: usiz
     ] {
         if button(
             ctx,
-            Rect::new(x, 554.0, 160.0, 44.0),
+            Rect::new(x, 551.0, 160.0, 54.0),
             label,
             enabled && ctx.dragged_item.is_none(),
             ButtonTone::Secondary,
@@ -242,14 +242,14 @@ fn draw_navigation(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
     if pending > 0 {
         visual_theme::body(
             &copy.inventory_copy.pending_hint,
-            Rect::new(516.0, 592.0, 716.0, 24.0),
-            18.0,
+            Rect::new(840.0, 99.0, 396.0, 49.0),
+            17.0,
             visual_theme::amber(),
         );
     }
     if button(
         ctx,
-        Rect::new(516.0, 616.0, 240.0, 44.0),
+        Rect::new(516.0, 615.0, 240.0, 54.0),
         &copy.back_to_wreck,
         ctx.dragged_item.is_none(),
         ButtonTone::Secondary,
@@ -271,7 +271,7 @@ fn draw_navigation(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
     };
     if button(
         ctx,
-        Rect::new(976.0, 616.0, 260.0, 44.0),
+        Rect::new(976.0, 615.0, 260.0, 54.0),
         label,
         ctx.dragged_item.is_none(),
         tone,

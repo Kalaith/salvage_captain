@@ -70,7 +70,7 @@
     "rotate_item": "ROTATE",
     "discard_item": "DROP",
     "leave_pending": "LEAVE UNPLACED",
-    "pending_hint": "Place or leave unplaced cargo before returning.",
+    "pending_hint": "Place or leave unplaced cargo.",
     "page": "{page} / {pages}",
     "previous": "PREVIOUS",
     "next": "NEXT"
