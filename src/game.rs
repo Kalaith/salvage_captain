@@ -69,6 +69,26 @@ pub struct Game {
 }
 
 impl Game {
+    pub fn analytics_run_state(&self) -> macroquad_toolkit::analytics::RunState {
+        use macroquad_toolkit::analytics::RunState;
+        match self.state {
+            GameState::Pause => RunState::Paused,
+            GameState::Travel
+            | GameState::SalvageWorkspace
+            | GameState::CargoInventory
+            | GameState::ReturnTravel => RunState::Playing { mode: "voyage" },
+            GameState::Results => RunState::Finished {
+                outcome: "returned",
+                wave: None,
+            },
+            _ => RunState::Outside,
+        }
+    }
+
+    pub fn analytics_playing(&self) -> bool {
+        !matches!(self.state, GameState::MainMenu | GameState::Pause) && !self.settings_open
+    }
+
     pub async fn new() -> Self {
         let data = GameData::load().unwrap_or_else(|error| {
             panic!("Salvage Captain data failed validation: {error}");

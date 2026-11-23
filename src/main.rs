@@ -23,9 +23,19 @@ async fn main() {
         return;
     }
 
+    let mut analytics = macroquad_toolkit::analytics::GameAnalytics::start(
+        include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/analytics.json")),
+        env!("CARGO_PKG_VERSION"),
+        true,
+        option_env!("WEBHATCHERY_ANALYTICS_SOURCE"),
+    )
+    .await;
+
     loop {
         let dt = get_frame_time().min(0.1);
         game.frame(dt);
+        analytics.observe_run(game.analytics_run_state());
+        analytics.update(game.analytics_playing());
         if game.exit_requested() {
             break;
         }
