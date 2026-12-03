@@ -268,11 +268,7 @@ pub(crate) fn grouped_credits(value: i64) -> String {
 }
 
 fn active_screen(ctx: &UiContext<'_>) -> GameState {
-    if ctx.state == GameState::Pause {
-        ctx.resume_state
-    } else {
-        ctx.state
-    }
+    ctx.state
 }
 
 pub(super) fn draw_footer(ctx: &UiContext<'_>) {

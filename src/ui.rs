@@ -19,7 +19,6 @@ pub mod scan_overlay;
 pub mod scene_layout;
 pub mod section_nav;
 pub mod service_panel;
-pub mod settings;
 pub mod ship_grid;
 pub mod ship_visual;
 pub mod site_cards;
@@ -52,10 +51,6 @@ pub enum UiAction {
     BackToMainMenu,
     ExitGame,
     OpenSettings,
-    CloseSettings,
-    #[cfg(not(target_arch = "wasm32"))]
-    ToggleFullscreen,
-    ToggleReducedMotion,
     GoToPort,
     GoToSites,
     DiscoverWreck(crate::data::discovery::LeadKind),
@@ -145,10 +140,7 @@ pub struct UiContext<'a> {
     pub latest_outcome: &'a str,
     pub feedback_warning: bool,
     pub save_exists: bool,
-    pub settings_open: bool,
     pub help_open: bool,
-    #[cfg(not(target_arch = "wasm32"))]
-    pub fullscreen: bool,
     pub reduced_motion: bool,
     pub interaction_enabled: bool,
     pub pointer: Pointer,
@@ -238,11 +230,7 @@ pub(crate) fn draw_viewport_guide(data: &GameData) {
 
 pub fn draw_game_ui(ctx: UiContext<'_>) -> Vec<UiAction> {
     let mut actions = Vec::new();
-    let screen = if ctx.state == GameState::Pause {
-        ctx.resume_state
-    } else {
-        ctx.state
-    };
+    let screen = ctx.state;
     let elapsed = match screen {
         GameState::Travel => ctx.travel_elapsed,
         GameState::ReturnTravel => ctx.return_elapsed,
@@ -258,7 +246,7 @@ pub fn draw_game_ui(ctx: UiContext<'_>) -> Vec<UiAction> {
         main_menu::draw_main_menu(&ctx, &mut actions);
     } else {
         let mut scene_ctx = ctx;
-        if ctx.state == GameState::Pause || ctx.help_open {
+        if ctx.help_open {
             scene_ctx.pointer = ctx.pointer.suppressed();
             scene_ctx.pointer_started = false;
             scene_ctx.interaction_enabled = false;
@@ -278,15 +266,8 @@ pub fn draw_game_ui(ctx: UiContext<'_>) -> Vec<UiAction> {
     }
     if ctx.help_open {
         notifications::draw_help(&ctx, &mut actions);
-    } else if ctx.state == GameState::Pause {
-        if ctx.settings_open {
-            settings::draw_settings(&ctx, &mut actions);
-        } else {
-            notifications::draw_pause(&ctx, &mut actions);
-        }
     }
-    if ctx.state != GameState::Pause
-        && !ctx.help_open
+    if !ctx.help_open
         && !matches!(
             screen,
             GameState::SiteSelection
@@ -369,7 +350,6 @@ fn draw_grid_cells(ctx: &UiContext<'_>, layout_rect: Rect) {
 
 fn active_inventory(ctx: &UiContext<'_>) -> bool {
     ctx.state == GameState::CargoInventory
-        || (ctx.state == GameState::Pause && ctx.resume_state == GameState::CargoInventory)
 }
 
 fn draw_grid_items(ctx: &UiContext<'_>, layout_rect: Rect) {
@@ -623,7 +603,7 @@ fn draw_screen(scene_ctx: UiContext<'_>, screen: GameState, actions: &mut Vec<Ui
         }
         GameState::CargoInventory => salvage_items::draw_inventory(&scene_ctx, actions),
         GameState::Results => decision_panel::draw_results(&scene_ctx, actions),
-        GameState::MainMenu | GameState::Pause => {}
+        GameState::MainMenu => {}
     }
 }
 

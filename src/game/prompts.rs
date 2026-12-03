@@ -12,6 +12,5 @@ pub fn state_prompt(state: GameState) -> &'static str {
         GameState::CargoInventory => "",
         GameState::ReturnTravel => "Tap DOCK NOW to enter the yard debrief.",
         GameState::Results => "Choose SELL, INSTALL, or BREAK DOWN.",
-        GameState::Pause => "Tap RESUME to continue.",
     }
 }

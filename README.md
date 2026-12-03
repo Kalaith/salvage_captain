@@ -47,7 +47,9 @@ The utility route is separate from phase advancement: menu, pause, settings,
 save/load, help, log, Details, and journal controls never share the strongest
 treatment with `DEPART`, `SCAN`, `EXTRACT`, placement, arrival, or disposition.
 Overlays suppress gameplay input until their visible `CLOSE`, `BACK`, or
-`RESUME` control is used.
+`RESUME` control is used. Escape (or the header menu button) opens the shared
+toolkit menu: Resume, Settings, Save (port only), Load, Help, Exit to Menu and
+Exit Game; volume, fullscreen and reduced motion live on its Settings page.
 
 The desktop window requests a 1920×1080 client area. The game uses the toolkit's
 `ScreenFit::FULL_HD` viewport, with one layout unit per window pixel at Full

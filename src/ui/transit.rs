@@ -55,8 +55,7 @@ pub fn return_summary(session: &GameSession, data: &GameData) -> HaulSummary {
 }
 
 pub fn draw_header(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
-    let homebound = ctx.state == GameState::ReturnTravel
-        || (ctx.state == GameState::Pause && ctx.resume_state == GameState::ReturnTravel);
+    let homebound = ctx.state == GameState::ReturnTravel;
     crate::ui::header::draw_standard_header(
         ctx,
         actions,

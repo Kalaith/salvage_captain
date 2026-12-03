@@ -8,8 +8,7 @@ use crate::ui;
 
 impl Game {
     pub(super) fn update_runtime(&mut self, dt: f32) {
-        self.feedback
-            .update(dt, self.state == GameState::Pause || self.help_open);
+        self.feedback.update(dt, self.help_open);
         if self.help_open {
             return;
         }
@@ -180,13 +179,6 @@ impl Game {
     }
 
     pub(super) fn transition(&mut self, transition: StateTransition) {
-        if transition == StateTransition::ToPause {
-            if self.state != GameState::Pause {
-                self.resume_state = self.state;
-            }
-            self.state = GameState::Pause;
-            return;
-        }
         self.feedback.clear();
         self.help_open = false;
         self.state = match transition {
@@ -198,7 +190,6 @@ impl Game {
             StateTransition::ToInventory => GameState::CargoInventory,
             StateTransition::ToReturnTravel => GameState::ReturnTravel,
             StateTransition::ToResults => GameState::Results,
-            StateTransition::ToPause => GameState::Pause,
         };
         if matches!(self.state, GameState::Port | GameState::SiteSelection) {
             self.refresh_wreck_board();
@@ -251,8 +242,7 @@ impl Game {
             | GameState::MainMenu
             | GameState::SiteSelection
             | GameState::CargoInventory
-            | GameState::Results
-            | GameState::Pause => {}
+            | GameState::Results => {}
         }
     }
 }

@@ -47,9 +47,5 @@ pub(super) fn prepare(game: &mut Game, scene: &str) -> Option<GameState> {
         .expect("capture departure must be valid");
     game.travel_elapsed = elapsed;
     game.transit_details_open = scene == "travel_details";
-    Some(if scene == "travel_paused" {
-        GameState::Pause
-    } else {
-        GameState::Travel
-    })
+    Some(GameState::Travel)
 }

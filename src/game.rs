@@ -21,7 +21,6 @@ pub mod inventory;
 mod port_actions;
 pub mod prompts;
 mod runtime;
-mod settings;
 mod workspace_actions;
 mod workspace_placement;
 
@@ -34,9 +33,7 @@ pub struct Game {
     feedback: feedback::Feedback,
     pub save_exists: bool,
     settings: GameSettings,
-    settings_open: bool,
     pub help_open: bool,
-    exit_requested: bool,
     pub travel_elapsed: f32,
     pub return_elapsed: f32,
     pub workspace_elapsed: f32,
@@ -72,7 +69,6 @@ impl Game {
     pub fn analytics_run_state(&self) -> macroquad_toolkit::analytics::RunState {
         use macroquad_toolkit::analytics::RunState;
         match self.state {
-            GameState::Pause => RunState::Paused,
             GameState::Travel
             | GameState::SalvageWorkspace
             | GameState::CargoInventory
@@ -86,7 +82,7 @@ impl Game {
     }
 
     pub fn analytics_playing(&self) -> bool {
-        !matches!(self.state, GameState::MainMenu | GameState::Pause) && !self.settings_open
+        self.state != GameState::MainMenu
     }
 
     pub async fn new() -> Self {
@@ -100,16 +96,7 @@ impl Game {
         let mut session = GameSession::new(&data);
         session.discovery_seed = macroquad::miniquad::date::now().to_bits();
         let save_exists = save::has_save(&data);
-        let mut settings = GameSettings::load(&data.config.game_name);
-        settings.sanitize();
-        if cfg!(target_arch = "wasm32")
-            || macroquad_toolkit::capture::capture_requested("SALVAGE_CAPTAIN")
-        {
-            // The browser host or capture wrapper owns the canvas dimensions.
-            settings.apply_effects();
-        } else {
-            settings.apply_display();
-        }
+        let settings = macroquad_toolkit::menu::settings();
         Self {
             data,
             session,
@@ -119,9 +106,7 @@ impl Game {
             feedback: feedback::Feedback::default(),
             save_exists,
             settings,
-            settings_open: false,
             help_open: false,
-            exit_requested: false,
             travel_elapsed: 0.0,
             return_elapsed: 0.0,
             workspace_elapsed: 0.0,
@@ -154,8 +139,26 @@ impl Game {
         }
     }
 
-    pub fn exit_requested(&self) -> bool {
-        self.exit_requested
+    /// A run is open (not the main menu): Exit to Menu applies.
+    pub fn in_game(&self) -> bool {
+        self.state != GameState::MainMenu
+    }
+
+    /// React to the shared Escape menu.
+    pub fn handle_menu(&mut self, event: macroquad_toolkit::menu::MenuEvent) {
+        use macroquad_toolkit::menu::MenuEvent;
+        match event {
+            MenuEvent::SettingsApplied(settings) => self.settings = settings,
+            MenuEvent::ExitToMenu => self.apply_action(UiAction::BackToMainMenu),
+            MenuEvent::Action("save") => self.apply_action(UiAction::Save),
+            MenuEvent::Action("load") => self.apply_action(UiAction::Load),
+            MenuEvent::Action("help") => {
+                if !self.help_open {
+                    self.apply_action(UiAction::ToggleHelp);
+                }
+            }
+            MenuEvent::Action(_) => {}
+        }
     }
 
     pub fn frame(&mut self, dt: f32) {
@@ -172,12 +175,9 @@ impl Game {
     fn update(&mut self, dt: f32) {
         self.debug.record_frame(dt);
         self.update_runtime(dt);
-        if is_key_pressed(KeyCode::Escape) {
-            if self.settings_open {
-                self.apply_action(UiAction::CloseSettings);
-            } else if self.state != GameState::MainMenu {
-                self.apply_action(UiAction::TogglePause);
-            }
+        // Escape closes help; otherwise it opens the shared menu.
+        if self.help_open && macroquad_toolkit::menu::take_escape() {
+            self.apply_action(UiAction::CloseHelp);
         }
         if is_key_pressed(KeyCode::S) && self.state == GameState::Port {
             self.apply_action(UiAction::Save);
@@ -206,10 +206,7 @@ impl Game {
             latest_outcome: self.feedback.latest_outcome(),
             feedback_warning: self.feedback.is_error(),
             save_exists: self.save_exists,
-            settings_open: self.settings_open,
             help_open: self.help_open,
-            #[cfg(not(target_arch = "wasm32"))]
-            fullscreen: self.settings.fullscreen,
             reduced_motion: self.settings.reduced_motion,
             interaction_enabled: true,
             pointer,

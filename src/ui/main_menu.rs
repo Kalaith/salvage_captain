@@ -61,7 +61,16 @@ fn draw_main_menu_sheet(ctx: &UiContext<'_>, actions: &mut Vec<UiAction>) {
     }
     if button(
         ctx,
-        Rect::new(356.0, 420.0, 568.0, 52.0),
+        Rect::new(356.0, 420.0, 276.0, 52.0),
+        "SETTINGS",
+        true,
+        ButtonTone::Secondary,
+    ) {
+        actions.push(UiAction::OpenSettings);
+    }
+    if button(
+        ctx,
+        Rect::new(648.0, 420.0, 276.0, 52.0),
         "EXIT GAME",
         true,
         ButtonTone::Danger,

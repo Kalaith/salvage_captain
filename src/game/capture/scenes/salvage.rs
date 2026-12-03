@@ -58,7 +58,7 @@ pub(super) fn prepare(game: &mut Game, scene: &str) -> GameState {
         "packing_private_haul" => prepare_packing(game, false),
         "return_travel" => return_travel::prepare(game, false),
         "return_travel_private_haul" => return_travel::prepare(game, true),
-        "paused" => GameState::Pause,
+        "paused" => GameState::Port,
         _ => panic!("Unknown Salvage Captain capture scene: {scene}"),
     }
 }

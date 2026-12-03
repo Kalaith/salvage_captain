@@ -60,10 +60,13 @@ impl Game {
         self.port_loadouts_open = false;
         self.voyage_archive_open = false;
         self.voyage_archive = crate::ui::voyage_archive::ArchiveState::default();
-        self.settings_open = scene == "settings";
+        match scene {
+            "paused" | "travel_paused" => macroquad_toolkit::menu::open(),
+            "settings" => macroquad_toolkit::menu::open_settings(),
+            _ => macroquad_toolkit::menu::close(),
+        }
         self.help_open = false;
         self.settings.reduced_motion = scene.ends_with("_reduced_motion");
-        self.exit_requested = false;
         self.state = if discovery::handles(scene) {
             GameState::SiteSelection
         } else {
@@ -92,11 +95,7 @@ impl Game {
             "port_repaired" | "return_travel" | "return_travel_private_haul"
         ) || scene.starts_with("salvage_placement"))
         .then(|| self.feedback.message().to_owned());
-        self.resume_state = if scene == "travel_paused" {
-            GameState::Travel
-        } else {
-            GameState::Port
-        };
+        self.resume_state = GameState::Port;
         if self.state == GameState::CargoInventory {
             self.inventory
                 .normalize(&self.session, &mut self.manifest_page);

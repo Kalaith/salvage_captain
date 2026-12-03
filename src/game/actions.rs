@@ -30,38 +30,18 @@ impl Game {
                 self.port_loadouts_open = false;
                 self.voyage_archive_open = false;
                 self.voyage_archive = crate::ui::voyage_archive::ArchiveState::default();
-                self.settings_open = false;
                 self.transition(StateTransition::ToPort);
                 self.note("Fresh ship, fresh debt. Shipyard online.");
             }
             UiAction::BackToMainMenu => {
-                self.settings_open = false;
+                if self.state != GameState::MainMenu {
+                    self.resume_state = self.state;
+                }
                 self.transition(StateTransition::ToMainMenu);
                 self.note("Main menu. Tap CONTINUE RUN to return to the current operation.");
             }
-            UiAction::ExitGame => {
-                self.settings_open = false;
-                self.exit_requested = true;
-            }
-            UiAction::OpenSettings => {
-                if self.state == GameState::Pause {
-                    self.settings_open = true;
-                }
-            }
-            UiAction::CloseSettings => {
-                self.settings_open = false;
-            }
-            #[cfg(not(target_arch = "wasm32"))]
-            UiAction::ToggleFullscreen => {
-                self.settings.fullscreen = !self.settings.fullscreen;
-                self.settings.apply_display();
-                self.persist_settings("Fullscreen setting saved.");
-            }
-            UiAction::ToggleReducedMotion => {
-                self.settings.reduced_motion = !self.settings.reduced_motion;
-                self.settings.apply_effects();
-                self.persist_settings("Motion setting saved.");
-            }
+            UiAction::ExitGame => macroquad_toolkit::menu::quit_game(),
+            UiAction::OpenSettings => macroquad_toolkit::menu::open_settings(),
             UiAction::GoToPort => {
                 if matches!(
                     self.state,
@@ -334,7 +314,7 @@ impl Game {
     pub(super) fn apply_save_load_action(&mut self, action: &UiAction) -> bool {
         match action {
             UiAction::Save => {
-                if self.state != GameState::Port && self.resume_state != GameState::Port {
+                if self.state != GameState::Port {
                     self.note_error("Save is available at the port checkpoint.");
                     return true;
                 }
@@ -378,7 +358,6 @@ impl Game {
         };
         self.state = restored_state;
         self.resume_state = restored_state;
-        self.settings_open = false;
         self.inventory = super::inventory::InventorySelection::default();
         self.travel_elapsed = 0.0;
         self.workspace_elapsed = 0.0;
@@ -422,15 +401,7 @@ impl Game {
 
     pub(super) fn apply_pause_action(&mut self, action: &UiAction) -> bool {
         match action {
-            UiAction::TogglePause => {
-                if self.state == GameState::Pause {
-                    self.settings_open = false;
-                    self.state = self.resume_state;
-                } else {
-                    self.resume_state = self.state;
-                    self.transition(StateTransition::ToPause);
-                }
-            }
+            UiAction::TogglePause => macroquad_toolkit::menu::open(),
             UiAction::ToggleStats => self.debug.toggle(),
             _ => return false,
         }

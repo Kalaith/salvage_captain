@@ -16,7 +16,6 @@ pub mod loadout;
 pub mod main_menu;
 pub mod maintenance;
 pub mod market;
-pub mod pause;
 mod persistence;
 pub mod port;
 pub mod progression;
@@ -70,7 +69,6 @@ pub enum GameState {
     CargoInventory,
     ReturnTravel,
     Results,
-    Pause,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -84,7 +82,6 @@ pub enum StateTransition {
     ToInventory,
     ToReturnTravel,
     ToResults,
-    ToPause,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
