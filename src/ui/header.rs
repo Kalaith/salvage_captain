@@ -89,25 +89,6 @@ pub(crate) struct HeaderNavigation<'a> {
     pub pause_enabled: bool,
 }
 
-pub(crate) fn draw_menu_header(ctx: &UiContext<'_>) {
-    panel(
-        Rect::new(0.0, 0.0, ctx.ui.logical_width, 68.0),
-        visual_theme::panel(),
-    );
-    visual_theme::body(
-        "SALVAGE CAPTAIN",
-        Rect::new(28.0, 10.0, 360.0, 27.0),
-        23.0,
-        visual_theme::text(),
-    );
-    visual_theme::body(
-        "COMMAND DECK",
-        Rect::new(42.0, 38.0, 240.0, 23.0),
-        17.0,
-        visual_theme::safe(),
-    );
-}
-
 /// The standard 68 px telemetry bar; the port owns its compact variant.
 pub(crate) fn draw_standard_header(
     ctx: &UiContext<'_>,

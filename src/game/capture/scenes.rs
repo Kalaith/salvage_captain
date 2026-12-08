@@ -25,7 +25,7 @@ pub(super) fn prepare(game: &mut Game, scene: &str) -> GameState {
         return state;
     }
     match scene {
-        "main_menu" => GameState::MainMenu,
+        "main_menu" | "main_menu_resume" | "main_menu_checkpoint" => GameState::MainMenu,
         "settings" => GameState::MainMenu,
         _ => salvage::prepare(game, scene),
     }

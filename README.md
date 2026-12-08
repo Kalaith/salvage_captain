@@ -9,6 +9,13 @@ From this directory, install the Rust toolchain and the `wasm32-unknown-unknown`
 target, then use Cargo for local checks. Game content is embedded from
 `assets/data/`, so no runtime asset checkout is required.
 
+## Title screen
+
+Start a **New Career** or **Load Checkpoint** from the title screen. If you
+return through the pause menu, **Continue Run** resumes the current session;
+loading the checkpoint instead restores the last disk save. Starting a new
+career does not write a save. On the web, use the browser to leave the game.
+
 ## Controls
 
 The game is touch-first: use the visible buttons and drag controls to choose a

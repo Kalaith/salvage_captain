@@ -132,6 +132,7 @@ pub struct UiContext<'a> {
     pub session: &'a GameSession,
     pub state: GameState,
     pub resume_state: GameState,
+    pub title_art: Option<&'a Texture2D>,
     pub dragged_item: Option<&'a str>,
     pub selected_inventory_item: Option<&'a str>,
     pub inventory_move_rotation: Option<u8>,
@@ -239,7 +240,7 @@ pub fn draw_game_ui(ctx: UiContext<'_>) -> Vec<UiAction> {
     };
     if matches!(screen, GameState::Travel | GameState::ReturnTravel) {
         clear_background(visual_theme::space());
-    } else {
+    } else if screen != GameState::MainMenu {
         visual_theme::draw_space_field(ctx.size(), elapsed);
     }
     if screen == GameState::MainMenu {

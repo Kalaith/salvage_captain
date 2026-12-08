@@ -95,7 +95,11 @@ impl Game {
             "port_repaired" | "return_travel" | "return_travel_private_haul"
         ) || scene.starts_with("salvage_placement"))
         .then(|| self.feedback.message().to_owned());
-        self.resume_state = GameState::Port;
+        self.resume_state = if scene == "main_menu" || scene == "settings" {
+            GameState::MainMenu
+        } else {
+            GameState::Port
+        };
         if self.state == GameState::CargoInventory {
             self.inventory
                 .normalize(&self.session, &mut self.manifest_page);
@@ -103,6 +107,15 @@ impl Game {
         self.note(capture_message.unwrap_or_else(|| prompts::state_prompt(self.state).to_owned()));
         self.debug.visible = false;
         self.refresh_save_state();
+        if matches!(
+            scene,
+            "main_menu" | "main_menu_resume" | "main_menu_checkpoint"
+        ) {
+            self.save_exists = scene != "main_menu";
+        }
+        if scene == "main_menu_checkpoint" {
+            self.resume_state = GameState::MainMenu;
+        }
     }
 }
 

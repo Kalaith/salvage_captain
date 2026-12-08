@@ -1,6 +1,7 @@
 {
   "version": 1,
   "assets": [
+    "assets/art/title_scene.jpg",
     "assets/data/game_config.json",
     "assets/data/modules.json",
     "assets/data/salvage_objects.json",
