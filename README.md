@@ -3,6 +3,8 @@
 Salvage Captain is a Macroquad workboat game about planning dangerous wreck
 expeditions, recovering hardware, and keeping a patched ship operational.
 
+For the proposed career overhaul, see the [new game design](docs/GAME_DESIGN.md): recovered gear, licence-based ship sales, and contracts with different objectives.
+
 ## Setup
 
 From this directory, install the Rust toolchain and the `wasm32-unknown-unknown`

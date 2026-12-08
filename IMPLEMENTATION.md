@@ -1,5 +1,7 @@
 # Salvage Captain — Implementation Document
 
+> This document records the earlier implementation direction. For proposed career, fitting, and contract rules, use [the current game design](docs/GAME_DESIGN.md).
+
 ## Purpose and status
 
 This is the canonical implementation document for Salvage Captain. It
